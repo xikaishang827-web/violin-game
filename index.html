@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0d0907">
+  <title>弦上 · 键盘小提琴</title>
+  <meta name="description" content="用电脑键盘演奏一把真实采样的小提琴。四根弦、十个半音位，按住即运弓。">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23140d09'/%3E%3Cpath d='M27 9h10v10l3 4v5c0 2.7-1.5 4.5-3.6 5.5 4.2 2.2 7.1 6.9 7.1 13.2 0 9-5.5 15.7-11.5 15.7S20.5 55.7 20.5 46.7c0-6.3 2.9-11 7.1-13.2-2.1-1-3.6-2.8-3.6-5.5v-5l3-4V9z' fill='none' stroke='%23f0c078' stroke-width='2'/%3E%3Ccircle cx='32' cy='41.5' r='3.2' fill='%23f0c078'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+
+  <div class="page" id="page">
+    <header class="masthead">
+      <a class="brand" href="#" aria-label="弦上 · 键盘小提琴">
+        <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+          <path d="M25 5h14v5H25z" fill="currentColor" opacity=".55"/>
+          <path d="M27 10h10v9l3 4v5c0 2.6-1.5 4.4-3.6 5.4 4.2 2.2 7.1 6.8 7.1 13.1 0 8.9-5.5 15.5-11.5 15.5S20.5 55.4 20.5 46.5c0-6.3 2.9-10.9 7.1-13.1-2.1-1-3.6-2.8-3.6-5.4v-5l3-4V10z" fill="none" stroke="currentColor" stroke-width="2"/>
+          <circle cx="32" cy="41" r="3.2" fill="currentColor" opacity=".8"/>
+          <path d="M32 10v23M27 46h10" stroke="currentColor" stroke-width="1.4" opacity=".65"/>
+        </svg>
+        <span class="brand-text">
+          <span class="brand-cn">弦上</span>
+          <span class="brand-en">VIOLIN STUDIO</span>
+        </span>
+      </a>
+
+      <div class="masthead-tools">
+        <button class="ghost-btn" id="demoBtn" type="button" title="播放一段示范旋律">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5z" fill="currentColor"/></svg>
+          <span id="demoLabel">试听</span>
+        </button>
+        <button class="ghost-btn record" id="recordBtn" type="button" title="把演奏录成音频">
+          <span class="rec-dot" aria-hidden="true"></span>
+          <span id="recordLabel">录音</span>
+        </button>
+        <button class="icon-btn" id="helpBtn" type="button" aria-label="演奏帮助">?</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="stage" aria-label="小提琴指板">
+        <div class="stage-head">
+          <div class="readout">
+            <span class="overline">正在演奏 <em>NOW PLAYING</em></span>
+            <div class="readout-line">
+              <span class="note-big" id="noteName">♪</span>
+              <span class="note-meta">
+                <b id="noteFreq">等待触弦</b>
+                <span id="stringName">按住键盘上的琴键开始</span>
+              </span>
+            </div>
+          </div>
+
+          <div class="bow-readout">
+            <span class="overline">弓向 <em>BOW</em></span>
+            <div class="bow-line">
+              <span class="bow-arrow" id="bowArrow">↓</span>
+              <b id="bowText">下弓</b>
+            </div>
+            <div class="dyn-track" aria-hidden="true"><span id="dynFill"></span></div>
+            <span class="dyn-caption">力度 <b id="dynValue">68</b></span>
+          </div>
+        </div>
+
+        <div class="board-shell">
+          <div class="board-top" aria-hidden="true">
+            <span>NUT <i>琴枕</i></span>
+            <span class="board-center">把位 · SEMITONES</span>
+            <span>BRIDGE <i>琴桥</i></span>
+          </div>
+          <div class="fingerboard" id="fingerboard" aria-label="四弦指板键盘"></div>
+          <svg class="board-art" viewBox="0 0 520 300" aria-hidden="true">
+            <defs>
+              <path id="fhole" d="M210 44C190 68 190 96 202 115C214 135 214 153 200 171C187 188 190 210 206 219C222 228 238 218 237 202C236 188 221 182 221 168C221 153 236 141 236 123C236 100 224 70 210 44Z"/>
+            </defs>
+            <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <path class="body" stroke-width="1.25" d="M260 8C238 8 228 32 225 57C222 78 210 89 191 97C159 111 141 141 141 176C141 216 171 252 215 260C232 263 244 274 260 274C276 274 288 263 305 260C349 252 379 216 379 176C379 141 361 111 329 97C310 89 298 78 295 57C292 32 282 8 260 8Z"/>
+              <path class="strings" stroke-width=".75" d="M247 12V256M254 12V256M266 12V256M273 12V256"/>
+              <use href="#fhole" stroke-width="1.1"/>
+              <use href="#fhole" transform="translate(520 0) scale(-1 1)" stroke-width="1.1"/>
+              <path d="M232 205H288L296 226H224Z" stroke-width="1.1"/>
+              <path d="M225 226v14M295 226v14" stroke-width="1.1"/>
+              <path d="M260 232v40M250 252h20" stroke-width="1.1"/>
+              <path d="M247 246H273L267 280H253Z" stroke-width="1"/>
+              <circle cx="260" cy="38" r="2.2"/>
+            </g>
+          </svg>
+        </div>
+
+        <div class="stage-foot">
+          <div class="string-legend" id="stringLegend" aria-hidden="true"></div>
+          <div class="quick-tips">
+            <span><kbd>Shift</kbd> 重音</span>
+            <span><kbd>↑</kbd><kbd>↓</kbd> 力度</span>
+            <span><kbd>`</kbd> 拨弦</span>
+          </div>
+        </div>
+      </section>
+
+      <aside class="panel" aria-label="音色控制">
+        <div class="panel-block">
+          <div class="panel-label">演奏法 <span>ARTICULATION</span></div>
+          <div class="segmented" id="articulation" role="group" aria-label="选择演奏法">
+            <button class="seg is-active" type="button" data-mode="arco">
+              <span>连弓</span><small>ARCO</small>
+            </button>
+            <button class="seg" type="button" data-mode="pizz">
+              <span>拨弦</span><small>PIZZ</small>
+            </button>
+          </div>
+        </div>
+
+        <div class="panel-block controls">
+          <label class="slider-row" for="dynamics">
+            <span class="slider-head"><span>力度 <em>DYNAMICS</em></span><output id="dynOut">68</output></span>
+            <input id="dynamics" type="range" min="0" max="100" value="68" step="1">
+          </label>
+          <label class="slider-row" for="vibrato">
+            <span class="slider-head"><span>揉弦 <em>VIBRATO</em></span><output id="vibOut">0</output></span>
+            <input id="vibrato" type="range" min="0" max="100" value="0" step="1">
+          </label>
+          <label class="slider-row" for="reverb">
+            <span class="slider-head"><span>空间 <em>REVERB</em></span><output id="revOut">30</output></span>
+            <input id="reverb" type="range" min="0" max="100" value="30" step="1">
+          </label>
+        </div>
+
+        <div class="panel-block stats">
+          <div class="stat"><span>弦</span><b>4</b><small>STRINGS</small></div>
+          <div class="stat"><span>音域</span><b>2.5</b><small>OCTAVES</small></div>
+          <div class="stat"><span>半音</span><b>40</b><small>STOPS</small></div>
+        </div>
+
+        <div class="panel-note">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <p>真实小提琴采样<br><small>VSCO 2 Community Edition · CC0</small></p>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="footer">
+      <span>四根弦，十个半音位，一把琴。</span>
+      <span>建议佩戴耳机 · 保持适中音量</span>
+    </footer>
+  </div>
+
+  <div class="splash" id="splash" role="dialog" aria-modal="true" aria-label="进入琴房">
+    <div class="splash-glow" aria-hidden="true"></div>
+    <div class="splash-card">
+      <div class="splash-mark" aria-hidden="true">
+        <svg viewBox="0 0 64 64">
+          <path d="M25 4h14v5H25z" fill="currentColor" opacity=".45"/>
+          <path d="M27 9h10v10l3 4v5c0 2.7-1.5 4.5-3.6 5.5 4.2 2.2 7.1 6.9 7.1 13.2 0 9-5.5 15.7-11.5 15.7S20.5 55.7 20.5 46.7c0-6.3 2.9-11 7.1-13.2-2.1-1-3.6-2.8-3.6-5.5v-5l3-4V9z" fill="none" stroke="currentColor" stroke-width="1.7"/>
+          <circle cx="32" cy="41.5" r="3.4" fill="currentColor"/>
+          <path d="M32 9v23M27 47h10" stroke="currentColor" stroke-width="1.3" opacity=".6"/>
+        </svg>
+      </div>
+      <p class="splash-kicker">A KEYBOARD VIOLIN</p>
+      <h1>弦上</h1>
+      <p class="splash-sub">用键盘，拉响一把小提琴</p>
+
+      <div class="loader" aria-hidden="true"><span id="loadFill"></span></div>
+      <p class="splash-status" id="loadText">正在装载琴弦…</p>
+
+      <button class="enter-btn" id="startBtn" type="button" disabled>进入琴房</button>
+      <p class="splash-hint">按住琴键运弓 · 松开即止</p>
+    </div>
+  </div>
+
+  <div class="modal" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <div class="modal-card">
+      <button class="modal-close" id="helpClose" type="button" aria-label="关闭帮助">×</button>
+      <p class="splash-kicker">HOW TO PLAY</p>
+      <h2 id="helpTitle">如何演奏</h2>
+      <div class="help-grid">
+        <div>
+          <h3>指板</h3>
+          <p>四行对应小提琴的四根弦：<b>E、A、D、G</b>。每一列是一个半音，左端是空弦。键盘上对应的键位已标在琴键上。</p>
+        </div>
+        <div>
+          <h3>运弓</h3>
+          <p>按住任意琴键即开始运弓，松开即止。在同一根弦上换键，会像手指滑弦一样连奏；不同弦可以同时发声。</p>
+        </div>
+        <div>
+          <h3>表情</h3>
+          <p><kbd>Shift</kbd> 重音，<kbd>↑</kbd><kbd>↓</kbd> 调整力度，<kbd>`</kbd> 切换拨弦。右侧滑杆可以控制揉弦与空间感。</p>
+        </div>
+      </div>
+      <div class="help-keys">
+        <div><span>E 弦</span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd><kbd>5</kbd><kbd>6</kbd><kbd>7</kbd><kbd>8</kbd><kbd>9</kbd><kbd>0</kbd></div>
+        <div><span>A 弦</span><kbd>Q</kbd><kbd>W</kbd><kbd>E</kbd><kbd>R</kbd><kbd>T</kbd><kbd>Y</kbd><kbd>U</kbd><kbd>I</kbd><kbd>O</kbd><kbd>P</kbd></div>
+        <div><span>D 弦</span><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><kbd>F</kbd><kbd>G</kbd><kbd>H</kbd><kbd>J</kbd><kbd>K</kbd><kbd>L</kbd><kbd>;</kbd></div>
+        <div><span>G 弦</span><kbd>Z</kbd><kbd>X</kbd><kbd>C</kbd><kbd>V</kbd><kbd>B</kbd><kbd>N</kbd><kbd>M</kbd><kbd>,</kbd><kbd>.</kbd><kbd>/</kbd></div>
+      </div>
+      <p class="credit">音色来自 <b>VSCO 2 Community Edition</b> 独奏小提琴，CC0 1.0 公共领域。录制：Sam Gossner &amp; Simon Dalzell；采样制作：Elan Hickler / Soundemote。网页内嵌采样，无需联网。</p>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/samples.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
