@@ -59,6 +59,7 @@ jobs:
           path: |
             tools/shot-hero.png
             tools/shot-mobile.png
+            tools/shot-splash.png
           if-no-files-found: warn
 
   deploy:

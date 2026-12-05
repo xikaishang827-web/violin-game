@@ -35,6 +35,9 @@ try {
   checks.source = await page.evaluate(() => window.__violin.source());
   assert(checks.samples >= 40, '音色数量异常: ' + checks.samples + ' (' + checks.source + ')');
 
+  // 开始界面单独留一张图
+  await page.screenshot({ path: 'tools/shot-splash.png', fullPage: false });
+
   await page.click('#startBtn');
   await page.waitForFunction(
     () => document.querySelector('#splash').classList.contains('is-gone'),
