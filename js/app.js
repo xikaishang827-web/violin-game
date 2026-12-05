@@ -575,7 +575,8 @@
       startPizz(stringIdx, keyIdx);
       return;
     }
-    if (bowingActive) attack(stringIdx, keyIdx);
+    // 运弓模式要等空格；按键即响模式按下就起音
+    if (bowingActive || inputMode === 'hold') attack(stringIdx, keyIdx);
   }
 
   /** 松指：仍有别的指头按着就滑回那个音，否则这根弦停下来 */
