@@ -424,7 +424,9 @@
 
     openBus();
     const gain = ctx.createGain();
-    const peak = velocityGain() * 0.55;
+    // 弱奏层采样已被归一化到接近满幅，这里按力度层压回去，保留强弱对比
+    const layerScale = tone.layer === 'f' ? 1 : 0.6;
+    const peak = velocityGain() * 0.45 * layerScale;
     const t = now();
     gain.gain.setValueAtTime(0.0001, t);
     gain.gain.exponentialRampToValueAtTime(peak, t + 0.05);
@@ -465,7 +467,7 @@
 
     openBus();
     const gain = ctx.createGain();
-    gain.gain.value = velocityGain() * 0.72;
+    gain.gain.value = velocityGain() * 0.6 * (tone.layer === 'f' ? 1 : 0.62);
 
     src.connect(lp).connect(gain).connect(bus);
     const t = now();
