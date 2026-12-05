@@ -87,11 +87,24 @@
             <span><kbd>字母</kbd> 按弦</span>
             <span><kbd>←</kbd><kbd>→</kbd> 揉弦</span>
             <span><kbd>`</kbd> 全部拨弦</span>
+            <span><kbd>Tab</kbd> 切换输入</span>
           </div>
         </div>
       </section>
 
       <aside class="panel" aria-label="音色控制">
+        <div class="panel-block">
+          <div class="panel-label">输入模式 <span>INPUT</span></div>
+          <div class="segmented" id="inputMode" role="group" aria-label="选择输入模式">
+            <button class="seg is-active" type="button" data-input="bow">
+              <span>空格运弓</span><small>BOW</small><i class="seg-key">Tab</i>
+            </button>
+            <button class="seg" type="button" data-input="hold">
+              <span>按键即响</span><small>DIRECT</small>
+            </button>
+          </div>
+        </div>
+
         <div class="panel-block">
           <div class="panel-label">弦 · 演奏法 <span>STRINGS</span></div>
           <div class="string-chips" id="stringChips" aria-label="每根弦的演奏法"></div>
@@ -166,12 +179,7 @@
     <div class="splash-glow" aria-hidden="true"></div>
     <div class="splash-card">
       <div class="splash-mark" aria-hidden="true">
-        <svg viewBox="0 0 64 64">
-          <path d="M25 4h14v5H25z" fill="currentColor" opacity=".45"/>
-          <path d="M27 9h10v10l3 4v5c0 2.7-1.5 4.5-3.6 5.5 4.2 2.2 7.1 6.9 7.1 13.2 0 9-5.5 15.7-11.5 15.7S20.5 55.7 20.5 46.7c0-6.3 2.9-11 7.1-13.2-2.1-1-3.6-2.8-3.6-5.5v-5l3-4V9z" fill="none" stroke="currentColor" stroke-width="1.7"/>
-          <circle cx="32" cy="41.5" r="3.4" fill="currentColor"/>
-          <path d="M32 9v23M27 47h10" stroke="currentColor" stroke-width="1.3" opacity=".6"/>
-        </svg>
+        <img src="assets/art/violin-hero.webp" alt="" width="1800" height="682" decoding="async">
       </div>
       <p class="splash-kicker">A KEYBOARD VIOLIN</p>
       <h1>弦上</h1>
@@ -181,7 +189,7 @@
       <p class="splash-status" id="loadText">正在装载琴弦…</p>
 
       <button class="enter-btn" id="startBtn" type="button" disabled>进入琴房</button>
-      <p class="splash-hint">按住空格运弓 · 按住琴键按弦</p>
+      <p class="splash-hint">空格运弓 · 字母按弦 · Tab 可切换输入方式</p>
     </div>
   </div>
 
@@ -192,8 +200,8 @@
       <h2 id="helpTitle">如何演奏</h2>
       <div class="help-grid">
         <div>
-          <h3>空格 = 运弓</h3>
-          <p>这是一把要"拉"的琴：<b>按住空格</b>才运弓出声，松开立刻停。只按琴键是按弦，不拉不响——和真琴一致。</p>
+          <h3>两种输入模式</h3>
+          <p><b>空格运弓</b>（拟真，默认）：按住空格才出声，只按琴键是按弦，不拉不响。<b>按键即响</b>（上一版手感）：按住琴键直接发声，不需要空格。用 <kbd>Tab</kbd> 或右侧面板随时切换，选择会被记住。</p>
         </div>
         <div>
           <h3>字母 = 按弦</h3>

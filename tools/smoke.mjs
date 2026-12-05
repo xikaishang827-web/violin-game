@@ -189,6 +189,31 @@ try {
   await page.evaluate(() => window.__violin.toggleStringMode(0));
   await page.waitForTimeout(300);
 
+  // 15b. 两种输入模式共存：Tab 切到"按键即响"，不按空格也发声
+  await page.keyboard.press('Tab');
+  await page.waitForTimeout(150);
+  checks.modeHold = await page.evaluate(() => window.__violin.config().inputMode);
+  assert(checks.modeHold === 'hold', 'Tab 没有切到按键即响模式: ' + checks.modeHold);
+  await page.keyboard.down('1');
+  await page.waitForTimeout(250);
+  checks.holdSound = await page.evaluate(() => window.__violin.voiceCount());
+  assert(checks.holdSound >= 1, '按键即响模式下按弦应有声，实际 ' + checks.holdSound);
+  await page.keyboard.up('1');
+  await page.waitForTimeout(300);
+  checks.holdAfterRelease = await page.evaluate(() => window.__violin.voiceCount());
+  assert(checks.holdAfterRelease === 0, '按键即响模式松开后仍有余音');
+
+  await page.keyboard.press('Tab');
+  await page.waitForTimeout(150);
+  checks.modeBow = await page.evaluate(() => window.__violin.config().inputMode);
+  assert(checks.modeBow === 'bow', 'Tab 没有切回运弓模式: ' + checks.modeBow);
+  await page.keyboard.down('1');
+  await page.waitForTimeout(250);
+  checks.bowModeSilent = await page.evaluate(() => window.__violin.voiceCount());
+  assert(checks.bowModeSilent === 0, '切回运弓模式后只按弦不应有声');
+  await page.keyboard.up('1');
+  await page.waitForTimeout(200);
+
   // 16. 弓法快捷键：] 分弓、\ 跳弓、[ 连弓
   await page.keyboard.press('BracketRight');
   await page.waitForTimeout(120);

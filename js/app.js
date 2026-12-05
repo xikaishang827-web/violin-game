@@ -53,6 +53,7 @@
     vibrato: $('#vibrato'),
     reverb: $('#reverb'),
     articulation: $('#articulation'),
+    inputMode: $('#inputMode'),
     stringChips: $('#stringChips'),
     bowing: $('#bowing'),
     harmonicBtn: $('#harmonicBtn'),
@@ -88,6 +89,9 @@
   const fingers = new Map();
   let bowingActive = false;   // 空格按住 = 正在运弓
   let bowStroke = 0;
+  // bow：空格运弓 + 字母按弦（拟真）；hold：按住琴键即发声（上一版手感）
+  let inputMode = 'bow';
+  const INPUT_KEY = 'violin.inputMode';
   const buffers = new Map();      // 合成：`stringId:anchor:layer:kind`；采样：`kind|note|layer`
   const samplePacks = new Map();  // 真实采样：`kind|layer` -> [{ midi, hz, buffer }]
   let usingSamples = false;
@@ -519,7 +523,8 @@
       return;
     }
 
-    if (!bowingActive) return;   // 没在运弓：按弦不发声音
+    // 运弓模式下没在拉就不发声；按键即响模式下直接出声
+    if (inputMode === 'bow' && !bowingActive) return;
 
     const current = voices.get(stringIdx);
     const canGlide = bowing === 'legato' && current && current.mode === 'arco' && current.src;
@@ -585,7 +590,7 @@
       if (entry.stack.length) {
         const top = entry.stack[entry.stack.length - 1];
         paintReadout(stringIdx, top.ki);
-        if (bowingActive && stringModes[stringIdx] === 'arco') {
+        if ((bowingActive || inputMode === 'hold') && stringModes[stringIdx] === 'arco') {
           const voice = voices.get(stringIdx);
           if (voice && voice.mode === 'arco' && bowing === 'legato' && voice.anchorHz) {
             const hz = freqOf(stringIdx, top.ki) * (harmonic ? 2 : 1);
@@ -608,7 +613,7 @@
 
   /** 起弓：空格按下。所有"按着弦"的音同时发声，就像一弓拉过几根弦 */
   function bowStart() {
-    if (bowingActive) return;
+    if (inputMode !== 'bow' || bowingActive) return;
     bowingActive = true;
     bowStroke += 1;
     bowDown = bowStroke % 2 === 1;
@@ -623,7 +628,7 @@
 
   /** 收弓：空格松开，所有连弓声部立即停止 */
   function bowStop() {
-    if (!bowingActive) return;
+    if (inputMode !== 'bow' || !bowingActive) return;
     bowingActive = false;
     paintBowState();
     [...voices.keys()].forEach((stringIdx) => {
@@ -680,9 +685,32 @@
 
   function paintBowState() {
     if (!els.bowState) return;
+    if (inputMode === 'hold') {
+      els.bowState.textContent = '按键即响';
+      els.bowState.classList.add('is-bowing');
+      els.bowState.classList.remove('is-idle');
+      return;
+    }
     els.bowState.textContent = bowingActive ? '运弓中' : '待运弓';
     els.bowState.classList.toggle('is-bowing', bowingActive);
     els.bowState.classList.toggle('is-idle', !bowingActive);
+  }
+
+  /** 切换输入模式（两种手感都在，随时可切） */
+  function setInputMode(mode) {
+    if (mode !== 'bow' && mode !== 'hold') return;
+    inputMode = mode;
+    try { localStorage.setItem(INPUT_KEY, mode); } catch (e) { /* 隐私模式 */ }
+    if (els.inputMode) {
+      els.inputMode.querySelectorAll('.seg').forEach((btn) => {
+        const on = btn.dataset.input === mode;
+        btn.classList.toggle('is-active', on);
+        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    }
+    stopAll();
+    paintBowState();
+    toast(mode === 'bow' ? '空格运弓 · 字母按弦' : '按住琴键即发声');
   }
 
   function paintBow() {
@@ -951,6 +979,11 @@
       if (btn) setArticulation(btn.dataset.mode);
     });
 
+    els.inputMode.addEventListener('click', (ev) => {
+      const btn = ev.target.closest('.seg');
+      if (btn) setInputMode(btn.dataset.input);
+    });
+
     els.bowing.addEventListener('click', (ev) => {
       const btn = ev.target.closest('.seg');
       if (btn) setBowing(btn.dataset.bowing);
@@ -982,6 +1015,11 @@
       if (ev.code === 'Space') {
         ev.preventDefault();
         bowStart();
+        return;
+      }
+      if (ev.code === 'Tab') {
+        ev.preventDefault();
+        setInputMode(inputMode === 'bow' ? 'hold' : 'bow');
         return;
       }
       if (ev.code === 'BracketLeft') { ev.preventDefault(); setBowing('legato'); return; }
@@ -1086,6 +1124,17 @@
     renderStringChips();
     paintDynamics();
     paintBow();
+    try {
+      const saved = localStorage.getItem(INPUT_KEY);
+      if (saved === 'hold' || saved === 'bow') inputMode = saved;
+    } catch (e) { /* 隐私模式 */ }
+    if (els.inputMode) {
+      els.inputMode.querySelectorAll('.seg').forEach((btn) => {
+        const on = btn.dataset.input === inputMode;
+        btn.classList.toggle('is-active', on);
+        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    }
     paintBowState();
     setStatus('正在准备音频引擎…');
 
@@ -1123,7 +1172,7 @@
         [...voices.keys()].forEach((stringIdx) => {
           const voice = voices.get(stringIdx);
           const noFinger = !fingers.has(stringIdx);
-          const arcoWithoutBow = voice && voice.mode === 'arco' && !bowingActive;
+          const arcoWithoutBow = inputMode === 'bow' && voice && voice.mode === 'arco' && !bowingActive;
           if (noFinger || arcoWithoutBow) forceReleaseString(stringIdx);
         });
       }
@@ -1152,6 +1201,8 @@
     press: (si, ki) => fingerDown('dbg:' + si + ':' + ki, si, ki),
     release: (si, ki) => fingerUp('dbg:' + si + ':' + ki),
     held: () => [...fingers.values()].reduce((n, e) => n + e.stack.length, 0),
+    setInputMode,
+    inputMode: () => inputMode,
     bowing: () => bowingActive,
     bowStart,
     bowStop,
@@ -1165,6 +1216,7 @@
       dynamics,
       vibrato: vibratoAmount,
       reverb: reverbAmount,
+      inputMode,
       articulation: stringModes.slice(),
       bowing,
       harmonic,
