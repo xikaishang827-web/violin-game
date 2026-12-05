@@ -100,7 +100,7 @@ tools/check-refs.mjs       引用完整性检查
 仓库带一条 CI：push 到 `main` 或手动触发 `.github/workflows/verify.yml`，它会在 ubuntu 上
 
 1. `node --check` 全部脚本，检查 `index.html` 的本地引用是否都存在、有没有偷偷依赖 CDN；
-2. 用 Playwright 的无头 Chromium 真的打开页面：等合成完成 → 点进琴房 → 按住琴键断言有 voice 发声且读数更新 → 同弦换键断言仍是同一个 voice（滑音）→ 双弦断言两个 voice → 松键断言归零 → 切拨弦断言发声 → 检查桌面与 390px 移动端都没有横向溢出，并截图归档。
+2. 用 Playwright 的无头 Chromium 真的打开页面，按「空格运弓 + 字母按弦」的模型逐步断言：只按弦不出声 → 空运弓不出声 → 空格+空弦发声 → 松开空格静音 → 同弦换指仍是同一个 voice（滑音）→ 双弦两个 voice → 长按/失焦/重复按下都能复位 → 拨弦不需要空格 → 拨+拉同时发声 → 弓法快捷键与跳弓短音 → 桌面与 390px 移动端无横向溢出，并截图归档。
 
 本地没有 Node/Chromium 时，用它来验证比「肉眼看看代码」可靠得多。
 

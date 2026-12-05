@@ -1,6 +1,6 @@
 /* 弦上 · 键盘小提琴
  *
- * 四根弦 × 十个半音位；按住琴键即运弓，松开即止。
+ * 四根弦 × 十个半音位；空格运弓、字母按弦，只按弦不发声。
  * 音色由内置合成引擎在启动时生成：弓弦音用谐波叠加 + 弓毛噪声，
  * 拨弦音用 Karplus-Strong。若页面加载到真实的采样包
  * （window.VIOLIN_SAMPLES，由 tools/build_samples.py 生成），则优先使用采样。
@@ -1068,7 +1068,7 @@
     }
     started = true;
     els.splash.classList.add('is-gone');
-    toast('按住琴键运弓 · 松开即止');
+    toast('按住空格运弓 · 按住字母键按弦');
   }
 
   function setStatus(text) {
