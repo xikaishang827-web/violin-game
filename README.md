@@ -64,13 +64,15 @@ tools/check-refs.mjs       引用完整性检查
 
 ## 想换成真实采样
 
-`js/app.js` 会先看 `window.VIOLIN_SAMPLES`（由 `js/samples.js` 提供）。执行：
+当前仓库**没有**内嵌采样，也还没有把生成脚本放进仓库——`js/app.js` 会先看 `window.VIOLIN_SAMPLES`（由 `js/samples.js` 提供），取不到就用内置合成引擎。
 
-```bash
-python tools/build_samples.py
-```
+要换成 VSCO 2 CE 的真实采样：
 
-脚本会从 jsDelivr 下载 VSCO 2 CE 的独奏小提琴 wav，裁剪为 32 kHz 单声道，做循环接缝交叉淡化、响度归一化，再覆盖 `js/samples.js` 内嵌采样。原始 wav 约 70 MB，只用于构建，运行时不需要。
+1. 从 <https://github.com/sgossner/VSCO-2-CE> 取 Solo Violin 的 wav；
+2. 裁剪为 32 kHz 单声道，做循环接缝交叉淡化与响度归一化；
+3. 按 `js/samples.js` 约定的结构，把 base64 WAV 写进 `window.VIOLIN_SAMPLES`。
+
+`js/app.js` 里 `toneBuffer()` 就是取采样的入口，接上即可，其余逻辑不用改。
 
 ## 音色来源
 
