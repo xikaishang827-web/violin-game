@@ -1,0 +1,46 @@
+name: Fetch Art
+
+# 手动触发：在 runner 上从 Wikimedia Commons 抓候选图片（本机到 wikimedia 不通），
+# 连同授权信息一起提交回仓库，供挑选后写进页面。
+on:
+  workflow_dispatch:
+    inputs:
+      query:
+        description: '搜索词'
+        required: false
+        default: 'violin'
+      count:
+        description: '抓几张'
+        required: false
+        default: '8'
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: 抓候选图
+        run: python tools/fetch_art.py --query "${{ inputs.query }}" --count "${{ inputs.count }}"
+
+      - name: 提交
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/art
+          if git diff --cached --quiet; then
+            echo "没有新图片"
+            exit 0
+          fi
+          git commit -m "抓取候选图片：Wikimedia Commons"
+          git push
+
+      - name: 体积报告
+        run: ls -lh assets/art | head -20

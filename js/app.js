@@ -78,7 +78,9 @@
   let vibratoLfo = null;
 
   const voices = new Map();       // stringIndex -> voice
-  const pressed = new Map();      // stringIndex -> 按下的键栈 [keyIndex...]
+  // 当前按下的音符，顺序即按下顺序；id 是物理键码或指针标识。
+  // 这是一个单一事实来源：音频、界面高亮、看门狗都用它，避免三处状态互相漂移。
+  const active = [];
   const buffers = new Map();      // 合成：`stringId:anchor:layer:kind`；采样：`kind|note|layer`
   const samplePacks = new Map();  // 真实采样：`kind|layer` -> [{ midi, hz, buffer }]
   let usingSamples = false;
@@ -493,10 +495,6 @@
   }
 
   function attack(stringIdx, keyIdx) {
-    const stack = pressed.get(stringIdx) || [];
-    stack.push(keyIdx);
-    pressed.set(stringIdx, stack);
-
     const current = voices.get(stringIdx);
     if (articulation === 'pizz') {
       startPizz(stringIdx, keyIdx);
@@ -518,25 +516,45 @@
     paintReadout(stringIdx, keyIdx);
   }
 
-  function release(stringIdx, keyIdx) {
-    const stack = pressed.get(stringIdx) || [];
-    const at = stack.lastIndexOf(keyIdx);
-    if (at >= 0) stack.splice(at, 1);
-    if (stack.length) {
-      pressed.set(stringIdx, stack);
-      const back = stack[stack.length - 1];
-      const voice = voices.get(stringIdx);
+  /** 按下：同一个 id 重复按下会被忽略，避免长按/失焦导致计数错乱 */
+  function noteDown(id, stringIdx, keyIdx) {
+    if (active.some((a) => a.id === id)) return;
+    active.push({ id, si: stringIdx, ki: keyIdx });
+    attack(stringIdx, keyIdx);
+  }
+
+  /** 松开：不依赖任何计数，最终要么滑回该弦剩下的音，要么彻底停掉 */
+  function noteUp(id) {
+    const idx = active.findIndex((a) => a.id === id);
+    if (idx < 0) return;
+    const note = active[idx];
+    active.splice(idx, 1);
+
+    paintKey(note.si, note.ki, false);
+
+    const rest = active.filter((a) => a.si === note.si);
+    if (rest.length) {
+      const last = rest[rest.length - 1];
+      const voice = voices.get(note.si);
       if (voice && voice.mode === 'arco' && voice.anchorHz) {
-        const rate = clamp(freqOf(stringIdx, back) / voice.anchorHz, 0.5, 2);
+        const rate = clamp(freqOf(note.si, last.ki) / voice.anchorHz, 0.5, 2);
         voice.src.playbackRate.setTargetAtTime(rate, now(), 0.045);
-        voice.keyIdx = back;
-        paintReadout(stringIdx, back);
+        voice.keyIdx = last.ki;
       }
+      paintReadout(note.si, last.ki);
       return;
     }
-    pressed.delete(stringIdx);
+
+    stopString(note.si);
+    if (!voices.size) clearReadout();
+  }
+
+  /** 兜底：某根弦上已经没有按住的键，却还在响/还亮着，强制清干净 */
+  function forceReleaseString(stringIdx) {
     stopString(stringIdx);
-    paintKey(stringIdx, keyIdx, false);
+    document
+      .querySelectorAll('.fkey[data-si="' + stringIdx + '"].is-on')
+      .forEach((el) => el.classList.remove('is-on'));
     if (!voices.size) clearReadout();
   }
 
@@ -558,7 +576,7 @@
   }
 
   function stopAll() {
-    pressed.clear();
+    active.length = 0;
     [...voices.keys()].forEach(stopString);
     silenceBus();
     document.querySelectorAll('.fkey.is-on').forEach((el) => el.classList.remove('is-on'));
@@ -632,9 +650,9 @@
           ev.preventDefault();
           if (!ready) return;
           if (ctx.state === 'suspended') ctx.resume();
-          attack(si, ki);
+          noteDown('ptr:' + si + ':' + ki, si, ki);
         });
-        const up = () => release(si, ki);
+        const up = () => noteUp('ptr:' + si + ':' + ki);
         btn.addEventListener('pointerup', up);
         btn.addEventListener('pointerleave', up);
         btn.addEventListener('pointercancel', up);
@@ -694,8 +712,9 @@
     articulation = 'arco';
 
     DEMO.forEach((n) => {
-      demoTimers.push(setTimeout(() => attack(n.s, n.k), n.at * 1000));
-      demoTimers.push(setTimeout(() => release(n.s, n.k), (n.at + n.dur) * 1000));
+      const id = 'demo:' + n.s + ':' + n.k + ':' + n.at;
+      demoTimers.push(setTimeout(() => noteDown(id, n.s, n.k), n.at * 1000));
+      demoTimers.push(setTimeout(() => noteUp(id), (n.at + n.dur) * 1000));
     });
     demoTimers.push(setTimeout(() => {
       demoTimers = [];
@@ -817,16 +836,24 @@
       if (!ready) return;
       ev.preventDefault();
       if (ctx.state === 'suspended') ctx.resume();
-      attack(hit[0], hit[1]);
+      noteDown(ev.code, hit[0], hit[1]);
     });
 
     window.addEventListener('keyup', (ev) => {
       const hit = KEY_TO_NOTE.get(ev.code);
       if (!hit) return;
-      release(hit[0], hit[1]);
+      noteUp(ev.code);
     });
 
     window.addEventListener('blur', stopAll);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) stopAll();
+    });
+    window.addEventListener('pagehide', stopAll);
+    // 指针在按钮外松开时也要能收尾
+    window.addEventListener('pointerup', () => {
+      active.filter((a) => a.id.startsWith('ptr:')).forEach((a) => noteUp(a.id));
+    });
     window.addEventListener('pointerdown', () => {
       if (ready && ctx && ctx.state === 'suspended') ctx.resume();
     }, { passive: true });
@@ -888,10 +915,16 @@
     setStatus('准备就绪');
     // 挂音看门狗：任何没有被按住的弦都必须停下来
     setInterval(() => {
-      if (!voices.size) return;
-      voices.forEach((voice, stringIdx) => {
-        const stack = pressed.get(stringIdx);
-        if (!stack || !stack.length) stopString(stringIdx);
+      if (voices.size) {
+        [...voices.keys()].forEach((stringIdx) => {
+          if (!active.some((a) => a.si === stringIdx)) forceReleaseString(stringIdx);
+        });
+      }
+      // 界面残留：亮着但没有对应按下的键
+      document.querySelectorAll('.fkey.is-on').forEach((el) => {
+        const si = Number(el.dataset.si);
+        const ki = Number(el.dataset.ki);
+        if (!active.some((a) => a.si === si && a.ki === ki)) el.classList.remove('is-on');
       });
     }, 150);
     els.startBtn.disabled = false;
@@ -908,8 +941,9 @@
       : buffers.size),
     source: () => (usingSamples ? 'samples' : 'synth'),
     busGain: () => (bus ? bus.gain.value : -1),
-    press: (si, ki) => attack(si, ki),
-    release: (si, ki) => release(si, ki),
+    press: (si, ki) => noteDown('dbg:' + si + ':' + ki, si, ki),
+    release: (si, ki) => noteUp('dbg:' + si + ':' + ki),
+    held: () => active.length,
     releaseAll: stopAll,
     setArticulation,
     config: () => ({ dynamics, vibrato: vibratoAmount, reverb: reverbAmount, articulation })

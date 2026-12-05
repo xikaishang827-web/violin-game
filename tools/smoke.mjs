@@ -92,6 +92,49 @@ try {
   assert(checks.afterRelease === 0, '松键后仍有 voice 残留: ' + checks.afterRelease);
   assert(checks.busAfterRelease < 0.01, '松开按键后总线没有静音: ' + checks.busAfterRelease);
 
+  // 7b. 长按 3 秒再松开：必须停音、必须复位高亮
+  await page.keyboard.down('1');
+  await page.waitForTimeout(3000);
+  await page.keyboard.up('1');
+  await page.waitForTimeout(500);
+  checks.longHold = await page.evaluate(() => ({
+    voices: window.__violin.voiceCount(),
+    bus: Number(window.__violin.busGain().toFixed(4)),
+    lit: document.querySelectorAll('.fkey.is-on').length
+  }));
+  assert(checks.longHold.voices === 0, '长按后松开仍有 voice: ' + checks.longHold.voices);
+  assert(checks.longHold.lit === 0, '长按后松开仍有键高亮: ' + checks.longHold.lit);
+
+  // 7c. 同弦叠键：松开先按下的那个，它的高亮必须灭掉
+  await page.keyboard.down('1');
+  await page.keyboard.down('3');
+  await page.waitForTimeout(300);
+  await page.keyboard.up('1');
+  await page.waitForTimeout(300);
+  checks.stacked = await page.evaluate(() => ({
+    lit: [...document.querySelectorAll('.fkey.is-on')].map((el) => el.dataset.ki),
+    voices: window.__violin.voiceCount()
+  }));
+  assert(!checks.stacked.lit.includes('0'), '松开后第一个键仍然高亮: ' + checks.stacked.lit.join(','));
+  await page.keyboard.up('3');
+  await page.waitForTimeout(500);
+  checks.stackedAfter = await page.evaluate(() => window.__violin.voiceCount());
+  assert(checks.stackedAfter === 0, '叠键松开后仍有 voice: ' + checks.stackedAfter);
+
+  // 7d. 按住时窗口失焦（真实场景：切标签页）必须全部停下
+  await page.keyboard.down('1');
+  await page.waitForTimeout(200);
+  await page.evaluate(() => window.dispatchEvent(new Event('blur')));
+  await page.waitForTimeout(500);
+  checks.blurred = await page.evaluate(() => ({
+    voices: window.__violin.voiceCount(),
+    held: window.__violin.held(),
+    lit: document.querySelectorAll('.fkey.is-on').length
+  }));
+  assert(checks.blurred.voices === 0, '失焦后仍有 voice: ' + checks.blurred.voices);
+  assert(checks.blurred.lit === 0, '失焦后仍有键高亮: ' + checks.blurred.lit);
+  await page.keyboard.up('1');
+
   // 8. 拨弦模式：按下不松开（拨弦是瞬时音，松开就会在 30ms 内淡出）
   await page.click('[data-mode="pizz"]');
   const pizzKey = page.locator('.fkey[data-si="1"][data-ki="4"]');
