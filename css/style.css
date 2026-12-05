@@ -273,9 +273,9 @@ body {
 }
 
 .stage-art svg {
-  width: clamp(96px, 11vw, 136px);
+  width: clamp(104px, 12vw, 152px);
   height: auto;
-  opacity: 0.42;
+  opacity: 0.55;
   filter: drop-shadow(0 12px 28px rgba(240, 192, 120, 0.18));
 }
 

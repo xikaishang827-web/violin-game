@@ -66,63 +66,66 @@
         </div>
 
         <div class="stage-art" aria-hidden="true">
-          <svg viewBox="0 0 300 520" role="presentation">
+          <svg viewBox="0 0 300 500" role="presentation">
             <defs>
-              <linearGradient id="wood" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#f0c078" stop-opacity=".95"/>
-                <stop offset="45%" stop-color="#b87333" stop-opacity=".85"/>
-                <stop offset="100%" stop-color="#5a2f14" stop-opacity=".9"/>
+              <linearGradient id="vbody" x1="0.15" y1="0" x2="0.9" y2="1">
+                <stop offset="0%" stop-color="#f6d39a"/>
+                <stop offset="38%" stop-color="#c98a45"/>
+                <stop offset="72%" stop-color="#8b4f22"/>
+                <stop offset="100%" stop-color="#48230f"/>
               </linearGradient>
-              <linearGradient id="woodDark" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#3a1f10"/>
-                <stop offset="100%" stop-color="#1a0d06"/>
+              <linearGradient id="vneck" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#2b1609"/>
+                <stop offset="45%" stop-color="#4a2a13"/>
+                <stop offset="100%" stop-color="#20100a"/>
               </linearGradient>
-              <radialGradient id="sheen" cx="40%" cy="35%" r="70%">
-                <stop offset="0%" stop-color="#ffe3b8" stop-opacity=".55"/>
-                <stop offset="60%" stop-color="#f0c078" stop-opacity=".12"/>
+              <radialGradient id="vsheen" cx="38%" cy="30%" r="72%">
+                <stop offset="0%" stop-color="#fff0d0" stop-opacity=".5"/>
+                <stop offset="55%" stop-color="#f0c078" stop-opacity=".1"/>
                 <stop offset="100%" stop-color="#f0c078" stop-opacity="0"/>
               </radialGradient>
             </defs>
-      
-            <g fill="none" stroke="url(#wood)" stroke-linecap="round" stroke-linejoin="round">
-              <!-- 琴身 -->
-              <path stroke-width="2.4" d="M150 268c-16 0-27 14-29 30-2 14-11 22-25 28-25 10-38 32-38 60 0 33 24 60 57 65 14 2 24 10 35 10s21-8 35-10c33-5 57-32 57-65 0-28-13-50-38-60-14-6-23-14-25-28-2-16-13-30-29-30Z"/>
-              <path stroke-width="1.1" opacity=".75" d="M150 275c-13 0-22 11-24 24-2 12-10 19-21 24-21 9-32 27-32 51 0 28 20 51 48 55 12 2 20 8 29 8s17-6 29-8c28-4 48-27 48-55 0-24-11-42-32-51-11-5-19-12-21-24-2-13-11-24-24-24Z"/>
-              <ellipse cx="150" cy="385" rx="86" ry="112" fill="url(#sheen)" stroke="none"/>
-      
-              <!-- 低音梁侧板与外缘 -->
-              <path stroke-width="1" opacity=".5" d="M150 262c-18 0-30 15-32 32-2 15-11 23-26 29-26 11-40 34-40 63 0 35 25 63 60 68"/>
-      
-              <!-- f 孔 -->
-              <path stroke-width="1.6" d="M117 352c-9 12-9 26-2 38 6 11 6 21-1 30-6 8-4 19 4 24 8 5 18 0 18-9 0-8-7-12-7-19 0-8 8-14 8-23 0-12-8-31-20-41Z"/>
-              <path stroke-width="1.6" d="M183 352c9 12 9 26 2 38-6 11-6 21 1 30 6 8 4 19-4 24-8 5-18 0-18-9 0-8 7-12 7-19 0-8-8-14-8-23 0-12 8-31 20-41Z"/>
-      
-              <!-- 琴桥 -->
-              <path stroke-width="1.8" d="M128 424h44l6 14h-56Z"/>
-              <path stroke-width="1.2" opacity=".8" d="M133 438v6M167 438v6"/>
-      
-              <!-- 系弦板 -->
-              <path stroke-width="1.8" d="M138 452h24l-5 44h-14Z"/>
-              <path stroke-width="1" opacity=".7" d="M150 498v14"/>
-      
-              <!-- 指板与琴颈 -->
-              <path stroke-width="1.8" d="M141 150h18v112h-18Z" fill="url(#woodDark)" stroke-opacity=".9"/>
-              <path stroke-width="1.4" opacity=".85" d="M144 262h12"/>
-              <path stroke-width="1.6" d="M140 120h20l2 30h-24Z"/>
-      
-              <!-- 弦轴箱与琴头 -->
-              <path stroke-width="1.8" d="M143 96h14l3 24h-20Z"/>
-              <path stroke-width="1.8" d="M147 70c-9 0-15 7-15 15 0 7 5 12 11 12s11-5 11-11-6-9-11-7"/>
-              <circle cx="146" cy="86" r="4" stroke-width="1.4"/>
-              <path stroke-width="1.2" opacity=".8" d="M133 104h8M159 104h8M133 112h8M159 112h8"/>
+
+            <!-- 琴身：上窄下宽，腰部收窄 -->
+            <path fill="url(#vbody)" stroke="#f0c078" stroke-width="1.1" stroke-opacity=".55"
+                  d="M150 246c19 2 31 16 33 34 2 14-4 24-9 34-6 12-6 22 1 32 16 16 28 40 26 68-2 32-22 54-51 56-29-2-49-24-51-56-2-28 10-52 26-68 7-10 7-20 1-32-5-10-11-20-9-34 2-18 14-32 33-34Z"/>
+            <!-- 镶线 -->
+            <path fill="none" stroke="#3a1d0c" stroke-width="1.6" stroke-opacity=".55"
+                  transform="translate(150 360) scale(.9) translate(-150 -360)"
+                  d="M150 246c19 2 31 16 33 34 2 14-4 24-9 34-6 12-6 22 1 32 16 16 28 40 26 68-2 32-22 54-51 56-29-2-49-24-51-56-2-28 10-52 26-68 7-10 7-20 1-32-5-10-11-20-9-34 2-18 14-32 33-34Z"/>
+            <ellipse cx="150" cy="372" rx="70" ry="96" fill="url(#vsheen)"/>
+
+            <!-- f 孔 -->
+            <path fill="none" stroke="#2a1508" stroke-width="3.4" stroke-linecap="round" stroke-opacity=".8"
+                  d="M122 348c-8 11-8 23-2 33 5 9 5 17-1 24-5 6-3 15 4 18 7 3 13-2 13-9 0-6-5-9-5-15 0-6 6-10 6-17 0-10-6-24-15-34Z"/>
+            <path fill="none" stroke="#2a1508" stroke-width="3.4" stroke-linecap="round" stroke-opacity=".8"
+                  d="M178 348c8 11 8 23 2 33-5 9-5 17 1 24 5 6 3 15-4 18-7 3-13-2-13-9 0-6 5-9 5-15 0-6-6-10-6-17 0-10 6-24 15-34Z"/>
+
+            <!-- 琴桥与系弦板 -->
+            <path fill="#3b1d0d" stroke="#f0c078" stroke-width="1" stroke-opacity=".45"
+                  d="M124 420h52l5 12h-62Z"/>
+            <path fill="#2a1509" stroke="#f0c078" stroke-width="1" stroke-opacity=".4"
+                  d="M138 438h24l-4 40h-16Z"/>
+            <path fill="none" stroke="#f0c078" stroke-width="1.2" stroke-opacity=".5" d="M150 478v14"/>
+
+            <!-- 指板、琴颈、弦轴箱 -->
+            <path fill="url(#vneck)" stroke="#f0c078" stroke-width="1" stroke-opacity=".35"
+                  d="M142 146h16l2 100h-20Z"/>
+            <path fill="url(#vneck)" stroke="#f0c078" stroke-width="1" stroke-opacity=".35"
+                  d="M143 104h14l3 44h-20Z"/>
+            <path fill="#2a1509" stroke="#f0c078" stroke-width="1" stroke-opacity=".45"
+                  d="M146 66c-8 0-14 6-14 13s5 12 11 12 11-5 11-11-6-9-10-7"/>
+            <circle cx="146" cy="82" r="3.6" fill="none" stroke="#f0c078" stroke-width="1.2" stroke-opacity=".7"/>
+            <g stroke="#f0c078" stroke-width="1.6" stroke-linecap="round" stroke-opacity=".75">
+              <path d="M133 110h10M157 110h10M133 122h10M157 122h10"/>
             </g>
-      
+
             <!-- 四根弦 -->
-            <g stroke="#f0c078" stroke-linecap="round" opacity=".85">
-              <path d="M143.6 128v300" stroke-width=".9"/>
-              <path d="M147.8 126v302" stroke-width="1.1"/>
-              <path d="M152.2 126v302" stroke-width="1.4"/>
-              <path d="M156.4 128v300" stroke-width="1.8"/>
+            <g stroke="#f0c078" stroke-linecap="round">
+              <path d="M144 128v300" stroke-width=".8" stroke-opacity=".8"/>
+              <path d="M148 126v304" stroke-width="1" stroke-opacity=".85"/>
+              <path d="M152 126v304" stroke-width="1.3" stroke-opacity=".9"/>
+              <path d="M156 128v300" stroke-width="1.7" stroke-opacity=".95"/>
             </g>
           </svg>
         </div>
