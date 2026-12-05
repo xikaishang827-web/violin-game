@@ -735,8 +735,8 @@ input[type="range"]:focus-visible { outline: 2px solid var(--gold-soft); outline
 }
 
 .splash-mark {
-  width: min(360px, 84vw);
-  margin: 0 auto 2px;
+  width: min(460px, 88vw);
+  margin: 0 auto 8px;
   color: var(--gold);
 }
 
@@ -770,10 +770,10 @@ input[type="range"]:focus-visible { outline: 2px solid var(--gold-soft); outline
   color: var(--ink);
 }
 
-.splash-sub { margin: 0; color: var(--muted); font-size: 13px; }
+.splash-sub { margin: 6px 0 0; color: var(--muted); font-size: 13px; letter-spacing: 0.04em; }
 
 .loader {
-  width: min(280px, 80%);
+  width: min(300px, 82%);
   height: 2px;
   margin-top: 18px;
   border-radius: 2px;
