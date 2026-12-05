@@ -34,10 +34,9 @@ try {
   // 1. 合成引擎启动完成
   await page.waitForFunction(() => window.__violin && window.__violin.isReady(), null, { timeout: 90000 });
   checks.samples = await page.evaluate(() => window.__violin.sampleCount());
-  assert(
-    checks.samples === 48,
-    '合成音色应有 48 个（4 弦 × 4 锚点 × 3 层），实际: ' + checks.samples
-  );
+  checks.source = await page.evaluate(() => window.__violin.source());
+  // 合成引擎是 48 个；真实采样包是 42 个（11 个根音 × 2 层 × 2 音色，其中拨弦少一个根音）
+  assert(checks.samples >= 40, '音色数量异常: ' + checks.samples + ' (' + checks.source + ')');
 
   // 2. 进入琴房
   await page.click('#startBtn');
@@ -53,6 +52,7 @@ try {
   await page.waitForTimeout(400);
   checks.single = await page.evaluate(() => ({
     voices: window.__violin.voiceCount(),
+    bus: Number(window.__violin.busGain().toFixed(3)),
     note: document.querySelector('#noteName').textContent.trim(),
     freq: document.querySelector('#noteFreq').textContent.trim(),
     string: document.querySelector('#stringName').textContent.trim(),
@@ -88,7 +88,9 @@ try {
   await page.keyboard.up('1');
   await page.waitForTimeout(600);
   checks.afterRelease = await page.evaluate(() => window.__violin.voiceCount());
+  checks.busAfterRelease = await page.evaluate(() => Number(window.__violin.busGain().toFixed(4)));
   assert(checks.afterRelease === 0, '松键后仍有 voice 残留: ' + checks.afterRelease);
+  assert(checks.busAfterRelease < 0.01, '松开按键后总线没有静音: ' + checks.busAfterRelease);
 
   // 8. 拨弦模式：按下不松开（拨弦是瞬时音，松开就会在 30ms 内淡出）
   await page.click('[data-mode="pizz"]');

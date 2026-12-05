@@ -79,7 +79,9 @@
 
   const voices = new Map();       // stringIndex -> voice
   const pressed = new Map();      // stringIndex -> 按下的键栈 [keyIndex...]
-  const buffers = new Map();      // `${stringId}:${anchor}:${layer}` -> AudioBuffer
+  const buffers = new Map();      // 合成：`stringId:anchor:layer:kind`；采样：`kind|note|layer`
+  const samplePacks = new Map();  // 真实采样：`kind|layer` -> [{ midi, hz, buffer }]
+  let usingSamples = false;
 
   let ready = false;
   let started = false;
@@ -186,6 +188,68 @@
     return out;
   }
 
+  const NOTE_SEMITONE = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+
+  /** "G3" -> 55 */
+  function noteToMidi(name) {
+    const m = /^([A-G])(#|b)?(-?\d+)$/.exec(name);
+    if (!m) return null;
+    let semi = NOTE_SEMITONE[m[1]];
+    if (m[2] === '#') semi += 1;
+    if (m[2] === 'b') semi -= 1;
+    return 12 * (Number(m[3]) + 1) + semi;
+  }
+
+  function base64ToArrayBuffer(b64) {
+    const bin = atob(b64);
+    const len = bin.length;
+    const bytes = new Uint8Array(len);
+    for (let i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
+    return bytes.buffer;
+  }
+
+  /** 解码 tools/build_samples.py 生成的采样包 */
+  async function loadSamplePack(onProgress) {
+    const pack = window.VIOLIN_SAMPLES;
+    const jobs = [];
+    for (const kind of Object.keys(pack.roots)) {
+      for (const layer of Object.keys(pack.roots[kind])) {
+        for (const note of Object.keys(pack.roots[kind][layer])) {
+          jobs.push({ kind, layer, note, b64: pack.roots[kind][layer][note] });
+        }
+      }
+    }
+    let done = 0;
+    for (const job of jobs) {
+      try {
+        const buf = await ctx.decodeAudioData(base64ToArrayBuffer(job.b64));
+        const midi = noteToMidi(job.note);
+        const list = samplePacks.get(job.kind + '|' + job.layer) || [];
+        list.push({ midi, hz: midiToHz(midi), note: job.note, buffer: buf });
+        list.sort((a, b) => a.midi - b.midi);
+        samplePacks.set(job.kind + '|' + job.layer, list);
+      } catch (err) {
+        console.warn('采样解码失败', job.kind, job.layer, job.note, err);
+      }
+      done += 1;
+      onProgress(done / jobs.length);
+    }
+    usingSamples = samplePacks.size > 0;
+    return usingSamples;
+  }
+
+  /** 找到同一音色/力度层里最近的根音 */
+  function nearestRoot(kind, layer, midi) {
+    let list = samplePacks.get(kind + '|' + layer);
+    if (!list || !list.length) list = samplePacks.get(kind + '|' + (layer === 'f' ? 'p' : 'f'));
+    if (!list || !list.length) return null;
+    let best = list[0];
+    for (const item of list) {
+      if (Math.abs(item.midi - midi) < Math.abs(best.midi - midi)) best = item;
+    }
+    return best;
+  }
+
   function bufferKey(stringId, anchor, layer, kind) {
     return stringId + ':' + anchor + ':' + layer + ':' + kind;
   }
@@ -276,10 +340,10 @@
     dryGain.gain.value = 0.86;
 
     wetGain = ctx.createGain();
-    wetGain.gain.value = (reverbAmount / 100) * 0.42;
+    wetGain.gain.value = (reverbAmount / 100) * 0.34;
 
     convolver = ctx.createConvolver();
-    convolver.buffer = makeImpulse(1.9, 2.6);
+    convolver.buffer = makeImpulse(1.4, 2.4);
 
     recorderDest = ctx.createMediaStreamDestination();
 
@@ -295,6 +359,22 @@
 
   /* ---------------------------------------------------------------- 发声 */
 
+  /** 有键按下时开闸 */
+  function openBus() {
+    if (!bus) return;
+    const t = now();
+    bus.gain.cancelScheduledValues(t);
+    bus.gain.setTargetAtTime(0.85, t, 0.008);
+  }
+
+  /** 所有键都松开后落闸：12ms 内静音，混响尾巴一并切断 */
+  function silenceBus() {
+    if (!bus) return;
+    const t = now();
+    bus.gain.cancelScheduledValues(t);
+    bus.gain.setTargetAtTime(0.0001, t, 0.012);
+  }
+
   function velocityGain() {
     const n = clamp(dynamics, 0, 100) / 100;
     return 0.1 + 0.8 * Math.pow(n, 1.25);
@@ -308,9 +388,17 @@
 
   function toneBuffer(stringIdx, keyIdx, mode) {
     const layer = layerFor(dynamics);
+    const kind = mode === 'pizz' ? 'pizz' : 'bow';
+    const midi = STRINGS[stringIdx].midi + keyIdx;
+
+    if (usingSamples) {
+      const root = nearestRoot(kind, layer, midi);
+      if (root) return { buf: root.buffer, anchorFreq: root.hz, layer };
+      return null;
+    }
+
     const anchor = nearestAnchor(keyIdx);
     const id = STRINGS[stringIdx].id;
-    const kind = mode === 'pizz' ? 'pizz' : 'bow';
     const buf = buffers.get(bufferKey(id, anchor, layer, kind));
     if (buf) return { buf, anchorFreq: anchorFreq(stringIdx, anchor), layer };
     // 力度层缺失时退到另一层，音色类型不能串
@@ -334,6 +422,7 @@
     lp.frequency.value = cutoffFor();
     lp.Q.value = 0.6;
 
+    openBus();
     const gain = ctx.createGain();
     const peak = velocityGain() * 0.55;
     const t = now();
@@ -356,6 +445,7 @@
       src, lp, gain, vib,
       keyIdx,
       stringIdx,
+      anchorHz: tone.anchorFreq,
       startedAt: t
     });
   }
@@ -373,6 +463,7 @@
     lp.type = 'lowpass';
     lp.frequency.value = cutoffFor();
 
+    openBus();
     const gain = ctx.createGain();
     gain.gain.value = velocityGain() * 0.72;
 
@@ -420,8 +511,6 @@
       startArco(stringIdx, keyIdx);
     }
 
-    const v = voices.get(stringIdx);
-    if (v) v.anchorHz = freqOf(stringIdx, nearestAnchor(keyIdx));
 
     paintKey(stringIdx, keyIdx, true);
     paintReadout(stringIdx, keyIdx);
@@ -463,11 +552,13 @@
       try { voice.vib.disconnect(); } catch (e) { /* noop */ }
     }
     voices.delete(stringIdx);
+    if (!voices.size) silenceBus();
   }
 
   function stopAll() {
     pressed.clear();
     [...voices.keys()].forEach(stopString);
+    silenceBus();
     document.querySelectorAll('.fkey.is-on').forEach((el) => el.classList.remove('is-on'));
     clearReadout();
   }
@@ -687,7 +778,7 @@
     els.reverb.addEventListener('input', () => {
       reverbAmount = clamp(Number(els.reverb.value), 0, 100);
       els.revOut.textContent = String(Math.round(reverbAmount));
-      if (wetGain) wetGain.gain.setTargetAtTime((reverbAmount / 100) * 0.42, now(), 0.06);
+      if (wetGain) wetGain.gain.setTargetAtTime((reverbAmount / 100) * 0.34, now(), 0.06);
     });
 
     window.addEventListener('keydown', (ev) => {
@@ -774,10 +865,16 @@
     buildGraph();
 
     try {
-      await buildSamples((p) => {
+      const progress = (p) => {
         setProgress(p);
-        setStatus('正在调制琴弦… ' + Math.round(p * 100) + '%');
-      });
+        setStatus('正在装载琴弦… ' + Math.round(p * 100) + '%');
+      };
+      const hasPack = window.VIOLIN_SAMPLES && window.VIOLIN_SAMPLES.roots;
+      if (hasPack) {
+        await loadSamplePack(progress);
+      } else {
+        await buildSamples(progress);
+      }
     } catch (err) {
       console.error(err);
       setStatus('音色生成失败：' + err.message);
@@ -787,6 +884,14 @@
     ready = true;
     setProgress(1);
     setStatus('准备就绪');
+    // 挂音看门狗：任何没有被按住的弦都必须停下来
+    setInterval(() => {
+      if (!voices.size) return;
+      voices.forEach((voice, stringIdx) => {
+        const stack = pressed.get(stringIdx);
+        if (!stack || !stack.length) stopString(stringIdx);
+      });
+    }, 150);
     els.startBtn.disabled = false;
     bindEvents();
   }
@@ -796,7 +901,11 @@
     isReady: () => ready,
     ctxState: () => (ctx ? ctx.state : 'none'),
     voiceCount: () => voices.size,
-    sampleCount: () => buffers.size,
+    sampleCount: () => (usingSamples
+      ? [...samplePacks.values()].reduce((n, list) => n + list.length, 0)
+      : buffers.size),
+    source: () => (usingSamples ? 'samples' : 'synth'),
+    busGain: () => (bus ? bus.gain.value : -1),
     press: (si, ki) => attack(si, ki),
     release: (si, ki) => release(si, ki),
     releaseAll: stopAll,

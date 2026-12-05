@@ -1,0 +1,40 @@
+name: Build Samples
+
+# 手动触发：下载 VSCO 2 CE 独奏小提琴原始 wav，编译成 js/samples.js 并提交回 main。
+# 放在这里跑是因为本机到 raw.githubusercontent.com 的连接会被重置。
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: 安装 numpy
+        run: pip install --quiet numpy
+
+      - name: 编译采样包
+        run: python tools/build_samples.py
+
+      - name: 提交采样包
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add js/samples.js tools/manifest.json
+          if git diff --cached --quiet; then
+            echo "采样包没有变化，跳过提交"
+            exit 0
+          fi
+          git commit -m "生成真实采样包：VSCO 2 CE 独奏小提琴（CC0）"
+          git push
+
+      - name: 体积报告
+        run: ls -lh js/samples.js tools/manifest.json

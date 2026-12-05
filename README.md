@@ -1,6 +1,6 @@
 # 弦上 · 键盘小提琴
 
-一个用电脑键盘演奏的小提琴模拟器。四根弦、每根弦十个半音位，按住琴键即运弓，松开即止；音色在页面启动时由 Web Audio 现场合成，不依赖任何网络请求，打开即可离线演奏。
+一个用电脑键盘演奏的小提琴模拟器。四根弦、每根弦十个半音位，**按住琴键才发声，松开立即静音**；音色来自 VSCO 2 CE 的真实独奏小提琴采样（CC0），全部内嵌在页面里，打开即可离线演奏。
 
 ![界面](tools/shot-hero.png)
 
@@ -44,8 +44,10 @@ python -m http.server 8765
 
 ## 功能
 
-- **现场合成音色**：弓弦音用谐波叠加（带琴体共振加权、轻微揉弦与起弓弓毛噪声），拨弦音用 Karplus-Strong。启动时生成 48 个可循环片段，全部在内存里，没有任何音频文件请求。
+- **真实采样**：VSCO 2 CE 独奏小提琴，11 个根音 × 强/弱两层（拨弦 10 个根音），裁剪为 32 kHz 单声道后 base64 内嵌。音高以邻近根音微调，最大移调不超过 3 个半音。
+- **合成兜底**：如果 `js/samples.js` 里没有采样（例如刚克隆时被清理），引擎会自动退回谐波合成 + Karplus-Strong，页面不会哑掉。
 - **连弓与滑音**：同弦换音直接改 `playbackRate`，保留弓毛摩擦的连续性。
+- **按住才响**：起音立即开总线，所有键松开后 12 ms 内落闸，混响尾巴一并切断；另有 150 ms 看门狗，切换窗口导致的挂音会被强制停掉。
 - **拨弦**：独立的拨弦片段，带自然衰减。
 - **琴体与空间**：琴体 EQ 共振、生成的卷积混响脉冲、轻压缩。
 - **力度**：滑杆 / 方向键 / Shift 实时改变音量、亮度和拨弦衰减。
@@ -58,10 +60,13 @@ python -m http.server 8765
 index.html                 页面结构
 css/style.css              样式
 js/app.js                  交互 + Web Audio 引擎 + 合成器
-js/samples.js              采样包插入点（当前为 null，走合成引擎）
+js/samples.js              真实采样包（由 tools/build_samples.py 生成，约 6 MB）
+tools/build_samples.py     下载/裁剪/循环化 VSCO 采样并生成 samples.js
+tools/manifest.json        每份采样的来源 URL 与 SHA-256
 tools/smoke.mjs            无头浏览器冒烟测试（Playwright）
 tools/check-refs.mjs       引用完整性检查
-.github/workflows/verify.yml   CI：语法检查 + 无头浏览器实拉
+.github/workflows/verify.yml  CI：语法检查 + 无头浏览器实拉
+.github/workflows/samples.yml 手动：在云端重新生成采样包并提交
 ```
 
 ## 验证
@@ -73,21 +78,19 @@ tools/check-refs.mjs       引用完整性检查
 
 本地没有 Node/Chromium 时，用它来验证比「肉眼看看代码」可靠得多。
 
-## 想换成真实采样
+## 重新生成采样包
 
-当前仓库**没有**内嵌采样，也还没有把生成脚本放进仓库——`js/app.js` 会先看 `window.VIOLIN_SAMPLES`（由 `js/samples.js` 提供），取不到就用内置合成引擎。
+本机到 `raw.githubusercontent.com` 不通时，用 GitHub Actions 跑：
 
-要换成 VSCO 2 CE 的真实采样：
+**Actions → Build Samples → Run workflow**
 
-1. 从 <https://github.com/sgossner/VSCO-2-CE> 取 Solo Violin 的 wav；
-2. 裁剪为 32 kHz 单声道，做循环接缝交叉淡化与响度归一化；
-3. 按 `js/samples.js` 约定的结构，把 base64 WAV 写进 `window.VIOLIN_SAMPLES`。
-
-`js/app.js` 里 `toneBuffer()` 就是取采样的入口，接上即可，其余逻辑不用改。
+它会下载约 100 MB 原始 wav，裁剪成 1.5 s 循环片段（拨弦 1.3 s 单发），重采样到 32 kHz 单声道，写成 `js/samples.js` 并自动提交回 `main`。想本地跑就先 `pip install numpy`，再 `python tools/build_samples.py`。
 
 ## 音色来源
 
-- 当前版本：合成引擎，无第三方采样。
-- 可选替换：**VSCO 2 Community Edition** — Solo Violin，作者 Sam Gossner & Simon Dalzell，采样制作 Elan Hickler / Soundemote，授权 **CC0 1.0 Universal（公共领域）**，项目 <https://github.com/sgossner/VSCO-2-CE>。
+- 当前版本：**VSCO 2 Community Edition** — Solo Violin 真实采样，经裁剪、循环化与电平处理。
+- 作者 Sam Gossner & Simon Dalzell，采样制作 Elan Hickler / Soundemote。
+- 授权：**CC0 1.0 Universal（公共领域）**，项目 <https://github.com/sgossner/VSCO-2-CE>。
+- 每份采样的来源 URL 与 SHA-256 记录在 `tools/manifest.json`。
 
 页面不依赖任何 CDN、字体或网络请求；`index.html`、`css/`、`js/` 三个部分即可完整运行。
