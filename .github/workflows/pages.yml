@@ -1,9 +1,10 @@
 name: Deploy Pages
 
+# 只在手动触发时运行：Pages 站点需要仓库管理员先在 Settings → Pages 里
+# 把 Source 设成 "GitHub Actions"，否则创建站点会返回
+# "Resource not accessible by integration"（GITHUB_TOKEN 不是仓库管理员）。
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
 
 permissions:
   contents: read

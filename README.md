@@ -15,6 +15,17 @@ python -m http.server 8765
 
 首次进入时点击「进入琴房」以启动浏览器的音频上下文（浏览器的自动播放策略要求一次显式点击），然后按住琴键开始演奏。建议佩戴耳机。
 
+### 在线试玩（可选）
+
+仓库已公开，但 GitHub Pages 需要仓库管理员手动开启一次：
+
+1. 打开仓库 **Settings → Pages**，把 Source 设为 **GitHub Actions**；
+2. 到 **Actions → Deploy Pages → Run workflow** 手动跑一次。
+
+之后每次 push 到 `main` 都会自动更新站点，地址形如 `https://<用户名>.github.io/violin-game/`。
+
+`Deploy Pages` 工作流只挂手动触发，是为了在 Pages 未开启时不让 CI 变红。
+
 ## 键位
 
 四行键盘分别对应四根弦，从左到右是空弦到第九个半音：
