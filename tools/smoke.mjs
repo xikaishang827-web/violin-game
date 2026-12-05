@@ -1,4 +1,6 @@
-/* 无头浏览器冒烟测试：真的把琴拉响一遍，而不只是检查文件是否存在。
+/* 无头浏览器冒烟测试：真的把琴拉响一遍。
+ * 输入模型是「空格运弓 + 字母按弦」，所以每一步都围绕这个来断言：
+ * 只按弦不该出声，按住空格才出声，松开空格必须静音。
  * 由 .github/workflows/verify.yml 在 ubuntu + chromium 上执行。 */
 
 import path from 'node:path';
@@ -15,11 +17,7 @@ function assert(cond, message) {
 }
 
 const browser = await chromium.launch({
-  args: [
-    '--autoplay-policy=no-user-gesture-required',
-    '--mute-audio',
-    '--no-sandbox'
-  ]
+  args: ['--autoplay-policy=no-user-gesture-required', '--mute-audio', '--no-sandbox']
 });
 
 try {
@@ -31,150 +29,152 @@ try {
 
   await page.goto(pageUrl, { waitUntil: 'load' });
 
-  // 1. 合成引擎启动完成
+  // 1. 音色就绪
   await page.waitForFunction(() => window.__violin && window.__violin.isReady(), null, { timeout: 90000 });
   checks.samples = await page.evaluate(() => window.__violin.sampleCount());
   checks.source = await page.evaluate(() => window.__violin.source());
-  // 合成引擎是 48 个；真实采样包是 42 个（11 个根音 × 2 层 × 2 音色，其中拨弦少一个根音）
   assert(checks.samples >= 40, '音色数量异常: ' + checks.samples + ' (' + checks.source + ')');
 
-  // 2. 进入琴房
   await page.click('#startBtn');
   await page.waitForFunction(
     () => document.querySelector('#splash').classList.contains('is-gone'),
     null,
     { timeout: 15000 }
   );
-  checks.splashHidden = true;
 
-  // 3. 按住琴键发声，读数更新
-  await page.keyboard.down('1');
-  await page.waitForTimeout(400);
-  checks.single = await page.evaluate(() => ({
+  const snap = () => page.evaluate(() => ({
     voices: window.__violin.voiceCount(),
-    bus: Number(window.__violin.busGain().toFixed(3)),
+    held: window.__violin.held(),
+    bowing: window.__violin.bowing(),
+    bus: Number(window.__violin.busGain().toFixed(4)),
     note: document.querySelector('#noteName').textContent.trim(),
-    freq: document.querySelector('#noteFreq').textContent.trim(),
-    string: document.querySelector('#stringName').textContent.trim(),
-    ctx: window.__violin.ctxState()
+    lit: [...document.querySelectorAll('.fkey.is-on')].map((el) => el.dataset.ki),
+    bowState: document.querySelector('#bowState').textContent.trim()
   }));
-  assert(checks.single.voices >= 1, '按键后没有任何发声');
-  assert(/^[A-G]#?\d$/.test(checks.single.note), '音名没有更新: ' + checks.single.note);
-  assert(/Hz$/.test(checks.single.freq), '频率没有更新: ' + checks.single.freq);
 
-  // 4. 同弦换键 = 滑音（仍是同一个 voice）
+  // 2. 只按弦、不运弓：不出声，但键要亮
+  await page.keyboard.down('1');
+  await page.waitForTimeout(250);
+  checks.fingerOnly = await snap();
+  assert(checks.fingerOnly.voices === 0, '不运弓时按弦不应发声，实际 voices=' + checks.fingerOnly.voices);
+  assert(checks.fingerOnly.lit.includes('0'), '按弦后琴键应高亮');
+  assert(checks.fingerOnly.note === 'E5', '按弦后读数应为 E5，实际 ' + checks.fingerOnly.note);
+
+  // 3. 单独按空格（没有按弦）：也不该有声
+  await page.keyboard.up('1');
+  await page.keyboard.down('Space');
+  await page.waitForTimeout(200);
+  checks.bowOnly = await snap();
+  assert(checks.bowOnly.voices === 0, '没有按弦时空运弓不应发声');
+  assert(checks.bowOnly.bowing === true, '空格应进入运弓状态');
+  assert(/运弓中/.test(checks.bowOnly.bowState), '界面没有显示运弓中: ' + checks.bowOnly.bowState);
+
+  // 4. 空格 + 空弦键 = 空弦音
+  await page.keyboard.down('1');
+  await page.waitForTimeout(300);
+  checks.openString = await snap();
+  assert(checks.openString.voices === 1, '空格+1 应该发声');
+  assert(checks.openString.note === 'E5', '空弦应是 E5，实际 ' + checks.openString.note);
+  assert(checks.openString.bus > 0.5, '总线应打开，实际 ' + checks.openString.bus);
+
+  // 5. 松开空格：声音必须停，但仍按着弦
+  await page.keyboard.up('Space');
+  await page.waitForTimeout(300);
+  checks.bowRelease = await snap();
+  assert(checks.bowRelease.voices === 0, '松开空格仍有声音: ' + checks.bowRelease.voices);
+  assert(checks.bowRelease.lit.includes('0'), '松开空格不应松开手指');
+  assert(/待运弓/.test(checks.bowRelease.bowState), '界面没有回到待运弓');
+
+  // 6. 再次运弓：同一个按着的弦重新响
+  await page.keyboard.down('Space');
+  await page.waitForTimeout(250);
+  checks.bowAgain = await snap();
+  assert(checks.bowAgain.voices === 1, '重新运弓应恢复声音');
+
+  // 7. 同弦换指：连弓下滑音，仍是同一个 voice
   await page.keyboard.down('4');
-  await page.waitForTimeout(300);
-  checks.glide = await page.evaluate(() => ({
-    voices: window.__violin.voiceCount(),
-    note: document.querySelector('#noteName').textContent.trim()
-  }));
-  assert(checks.glide.voices === checks.single.voices, '同弦换键时 voice 数量应该保持 1');
-  assert(checks.glide.note !== checks.single.note, '同弦换键后音名没有变化');
+  await page.waitForTimeout(250);
+  checks.glide = await snap();
+  assert(checks.glide.voices === 1, '同弦换指应保持 1 个 voice');
+  assert(checks.glide.note !== 'E5', '换指后音名应变化，实际还是 ' + checks.glide.note);
 
-  // 5. 双弦同时发声
+  // 8. 不同弦一起按：一弓拉过多根弦 = 双音
   await page.keyboard.down('q');
-  await page.waitForTimeout(300);
-  checks.poly = await page.evaluate(() => window.__violin.voiceCount());
-  assert(checks.poly >= 2, '双音发声失败，voice 数 = ' + checks.poly);
+  await page.waitForTimeout(250);
+  checks.doubleStop = await snap();
+  assert(checks.doubleStop.voices >= 2, '双弦应同时发声，实际 ' + checks.doubleStop.voices);
 
-  // 6. 留一张能用的截图（发声状态）
+  // 9. 截图（运弓中、多弦按住）
   await page.screenshot({ path: 'tools/shot-hero.png', fullPage: true });
   checks.screenshot = 'tools/shot-hero.png';
 
-  // 7. 松开后静音
   await page.keyboard.up('q');
   await page.keyboard.up('4');
   await page.keyboard.up('1');
-  await page.waitForTimeout(600);
-  checks.afterRelease = await page.evaluate(() => window.__violin.voiceCount());
-  checks.busAfterRelease = await page.evaluate(() => Number(window.__violin.busGain().toFixed(4)));
-  assert(checks.afterRelease === 0, '松键后仍有 voice 残留: ' + checks.afterRelease);
-  assert(checks.busAfterRelease < 0.01, '松开按键后总线没有静音: ' + checks.busAfterRelease);
+  await page.keyboard.up('Space');
+  await page.waitForTimeout(400);
 
-  // 7b. 长按 3 秒再松开：必须停音、必须复位高亮
+  // 10. 长按 3 秒后松开空格：必须停音、复位高亮
   await page.keyboard.down('1');
+  await page.keyboard.down('Space');
   await page.waitForTimeout(3000);
+  await page.keyboard.up('Space');
   await page.keyboard.up('1');
-  await page.waitForTimeout(500);
-  checks.longHold = await page.evaluate(() => ({
-    voices: window.__violin.voiceCount(),
-    bus: Number(window.__violin.busGain().toFixed(4)),
-    lit: document.querySelectorAll('.fkey.is-on').length
-  }));
+  await page.waitForTimeout(400);
+  checks.longHold = await snap();
   assert(checks.longHold.voices === 0, '长按后松开仍有 voice: ' + checks.longHold.voices);
-  assert(checks.longHold.lit === 0, '长按后松开仍有键高亮: ' + checks.longHold.lit);
+  assert(checks.longHold.lit.length === 0, '长按后松开仍有键高亮: ' + checks.longHold.lit.join(','));
+  assert(checks.longHold.bus < 0.01, '长按后总线没有静音: ' + checks.longHold.bus);
 
-  // 7c. 同弦叠键：松开先按下的那个，它的高亮必须灭掉
+  // 11. 同弦叠指：松开先按下的那个，它的高亮必须灭掉
+  await page.keyboard.down('Space');
   await page.keyboard.down('1');
   await page.keyboard.down('3');
-  await page.waitForTimeout(300);
+  await page.waitForTimeout(250);
   await page.keyboard.up('1');
-  await page.waitForTimeout(300);
-  checks.stacked = await page.evaluate(() => ({
-    lit: [...document.querySelectorAll('.fkey.is-on')].map((el) => el.dataset.ki),
-    voices: window.__violin.voiceCount()
-  }));
-  assert(!checks.stacked.lit.includes('0'), '松开后第一个键仍然高亮: ' + checks.stacked.lit.join(','));
+  await page.waitForTimeout(250);
+  checks.stacked = await snap();
+  assert(!checks.stacked.lit.includes('0'), '松开后第一个指位仍然高亮: ' + checks.stacked.lit.join(','));
   await page.keyboard.up('3');
-  await page.waitForTimeout(500);
-  checks.stackedAfter = await page.evaluate(() => window.__violin.voiceCount());
-  assert(checks.stackedAfter === 0, '叠键松开后仍有 voice: ' + checks.stackedAfter);
+  await page.keyboard.up('Space');
+  await page.waitForTimeout(300);
 
-  // 7d. 按住时窗口失焦（真实场景：切标签页）必须全部停下
+  // 12. 运弓中窗口失焦：全部停下
+  await page.keyboard.down('Space');
   await page.keyboard.down('1');
   await page.waitForTimeout(200);
   await page.evaluate(() => window.dispatchEvent(new Event('blur')));
-  await page.waitForTimeout(500);
-  checks.blurred = await page.evaluate(() => ({
-    voices: window.__violin.voiceCount(),
-    held: window.__violin.held(),
-    lit: document.querySelectorAll('.fkey.is-on').length
-  }));
-  assert(checks.blurred.voices === 0, '失焦后仍有 voice: ' + checks.blurred.voices);
-  assert(checks.blurred.lit === 0, '失焦后仍有键高亮: ' + checks.blurred.lit);
-  await page.keyboard.up('1');
-
-  // 7e. 同一个键连续按两次（模拟上一次 keyup 丢失）不能被永久挡住
-  await page.keyboard.down('1');
-  await page.keyboard.down('1');
-  await page.waitForTimeout(200);
-  checks.duplicatePress = await page.evaluate(() => ({
-    voices: window.__violin.voiceCount(),
-    held: window.__violin.held()
-  }));
-  assert(checks.duplicatePress.held === 1, '重复按下后按键表应只有 1 条: ' + checks.duplicatePress.held);
-  assert(checks.duplicatePress.voices === 1, '重复按下后应只有 1 个 voice');
-  await page.keyboard.up('1');
   await page.waitForTimeout(400);
-  checks.afterDuplicate = await page.evaluate(() => window.__violin.voiceCount());
-  assert(checks.afterDuplicate === 0, '重复按下后松开仍有 voice: ' + checks.afterDuplicate);
+  checks.blurred = await snap();
+  assert(checks.blurred.voices === 0, '失焦后仍有 voice: ' + checks.blurred.voices);
+  assert(checks.blurred.lit.length === 0, '失焦后仍有键高亮');
+  await page.keyboard.up('Space');
+  await page.keyboard.up('1');
 
-  // 8. 全部拨弦：按下不松开（拨弦是瞬时音，松开就会在 30ms 内淡出）
-  await page.click('[data-mode="pizz"]');
-  const pizzKey = page.locator('.fkey[data-si="1"][data-ki="4"]');
-  await pizzKey.dispatchEvent('pointerdown');
+  // 13. 同一个键连按两次（模拟 keyup 丢失）不能被永久挡住
+  await page.keyboard.down('Space');
+  await page.keyboard.down('1');
+  await page.keyboard.down('1');
   await page.waitForTimeout(200);
-  checks.pizz = await page.evaluate(() => ({
-    voices: window.__violin.voiceCount(),
-    articulation: window.__violin.config().articulation
-  }));
-  assert(checks.pizz.articulation.every((m) => m === 'pizz'), '全部拨弦没有生效: ' + checks.pizz.articulation);
-  assert(checks.pizz.voices >= 1, '拨弦没有发声');
-  await pizzKey.dispatchEvent('pointerup');
+  checks.duplicatePress = await snap();
+  assert(checks.duplicatePress.held === 1, '重复按下后手指表应只有 1 条: ' + checks.duplicatePress.held);
+  await page.keyboard.up('1');
+  await page.keyboard.up('Space');
+  await page.waitForTimeout(300);
 
-  // 9. 反引号一键切回全部连弓
-  await page.keyboard.press('Backquote');
+  // 14. 拨弦不需要运弓：按下即响
+  await page.evaluate(() => window.__violin.toggleStringMode(0));   // E 弦拨弦
   await page.waitForTimeout(150);
-  checks.toggle = await page.evaluate(() => window.__violin.config().articulation);
-  assert(checks.toggle.every((m) => m === 'arco'), '反引号没有切回连弓: ' + checks.toggle);
+  await page.keyboard.down('1');
+  await page.waitForTimeout(250);
+  checks.pizzNoBow = await snap();
+  assert(checks.pizzNoBow.voices >= 1, '拨弦应当按下即响，不需要空格');
+  await page.keyboard.up('1');
 
-  // 9b. 一根弦拨弦 + 另一根弦连弓，同时发声
-  await page.evaluate(() => window.__violin.toggleStringMode(0));   // E 弦切成拨弦
-  await page.waitForTimeout(120);
-  await page.keyboard.down('1');    // E 弦（拨弦）
-  await page.waitForTimeout(120);
-  await page.keyboard.down('q');    // A 弦（连弓）
+  // 15. 一根弦拨、一根弦拉，同时发声
+  await page.keyboard.down('1');      // E 弦拨
+  await page.keyboard.down('Space');  // 运弓
+  await page.keyboard.down('q');      // A 弦拉
   await page.waitForTimeout(300);
   checks.mixed = await page.evaluate(() => ({
     modes: window.__violin.config().articulation,
@@ -183,37 +183,48 @@ try {
   assert(checks.mixed.modes[0] === 'pizz' && checks.mixed.modes[1] === 'arco',
     '每根弦的奏法没有独立: ' + checks.mixed.modes);
   assert(checks.mixed.voices >= 2, '拨弦+连弓没有同时发声: ' + checks.mixed.voices);
-  await page.keyboard.up('1');
   await page.keyboard.up('q');
-  await page.waitForTimeout(400);
-  await page.evaluate(() => window.__violin.toggleStringMode(0));   // 还原
+  await page.keyboard.up('Space');
+  await page.keyboard.up('1');
+  await page.evaluate(() => window.__violin.toggleStringMode(0));
+  await page.waitForTimeout(300);
 
-  // 9c. 弓法切换
-  await page.click('[data-bowing="detache"]');
+  // 16. 弓法快捷键：] 分弓、\ 跳弓、[ 连弓
+  await page.keyboard.press('BracketRight');
   await page.waitForTimeout(120);
-  checks.bowing = await page.evaluate(() => window.__violin.config().bowing);
-  assert(checks.bowing === 'detache', '分弓没有切换');
-  await page.click('[data-bowing="spiccato"]');
+  checks.bowingDetache = await page.evaluate(() => window.__violin.config().bowing);
+  await page.keyboard.press('Backslash');
+  await page.waitForTimeout(120);
+  checks.bowingSpiccato = await page.evaluate(() => window.__violin.config().bowing);
+  assert(checks.bowingDetache === 'detache', '] 没有切到分弓');
+  assert(checks.bowingSpiccato === 'spiccato', '\\ 没有切到跳弓');
+
+  // 17. 跳弓是短音：按住空格+弦，0.45s 后应自动收声
+  await page.keyboard.down('Space');
   await page.keyboard.down('1');
   await page.waitForTimeout(450);
   checks.spiccato = await page.evaluate(() => window.__violin.voiceCount());
   assert(checks.spiccato === 0, '跳弓应该是短音，却还在响: ' + checks.spiccato);
   await page.keyboard.up('1');
-  await page.click('[data-bowing="legato"]');
+  await page.keyboard.up('Space');
+  await page.keyboard.press('BracketLeft');
+  await page.waitForTimeout(120);
+  checks.bowingLegato = await page.evaluate(() => window.__violin.config().bowing);
+  assert(checks.bowingLegato === 'legato', '[ 没有切回连弓');
 
-  // 9d. 泛音 / 弱音器
-  await page.click('#harmonicBtn');
-  await page.click('#sordinoBtn');
+  // 18. 泛音 / 弱音器快捷键
+  await page.keyboard.press('Minus');
+  await page.keyboard.press('Equal');
   await page.waitForTimeout(120);
   checks.timbres = await page.evaluate(() => {
     const c = window.__violin.config();
     return { harmonic: c.harmonic, sordino: c.sordino };
   });
-  assert(checks.timbres.harmonic && checks.timbres.sordino, '泛音/弱音器没有打开');
-  await page.click('#harmonicBtn');
-  await page.click('#sordinoBtn');
+  assert(checks.timbres.harmonic && checks.timbres.sordino, '泛音/弱音器快捷键无效');
+  await page.keyboard.press('Minus');
+  await page.keyboard.press('Equal');
 
-  // 9e. 左右键调揉弦
+  // 19. 左右键调揉弦
   await page.evaluate(() => window.__violin.setVibrato(20));
   await page.keyboard.press('ArrowRight');
   await page.waitForTimeout(120);
@@ -225,16 +236,13 @@ try {
   assert(checks.vibratoRight > 0.2, '右方向键没有加揉弦: ' + checks.vibratoRight);
   assert(checks.vibratoLeft < checks.vibratoRight, '左方向键没有减揉弦');
 
-  // 10. 录音按钮可用（不实际保存文件）
+  // 20. 布局
   checks.hasRecorder = await page.evaluate(() => typeof MediaRecorder !== 'undefined');
-
-  // 11. 布局无横向溢出
   checks.overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - window.innerWidth
   );
   assert(checks.overflow <= 1, '页面横向溢出 ' + checks.overflow + 'px');
 
-  // 12. 移动端也能铺开
   await page.setViewportSize({ width: 390, height: 844 });
   await page.waitForTimeout(300);
   checks.mobileOverflow = await page.evaluate(

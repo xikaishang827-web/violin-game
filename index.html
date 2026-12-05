@@ -62,6 +62,7 @@
             </div>
             <div class="dyn-track" aria-hidden="true"><span id="dynFill"></span></div>
             <span class="dyn-caption">力度 <b id="dynValue">68</b></span>
+            <span class="bow-state is-idle" id="bowState">待运弓</span>
           </div>
         </div>
 
@@ -82,8 +83,8 @@
         <div class="stage-foot">
           <div class="string-legend" id="stringLegend" aria-hidden="true"></div>
           <div class="quick-tips">
-            <span><kbd>Shift</kbd> 重音</span>
-            <span><kbd>↑</kbd><kbd>↓</kbd> 力度</span>
+            <span><kbd>Space</kbd> 运弓</span>
+            <span><kbd>字母</kbd> 按弦</span>
             <span><kbd>←</kbd><kbd>→</kbd> 揉弦</span>
             <span><kbd>`</kbd> 全部拨弦</span>
           </div>
@@ -108,21 +109,21 @@
           <div class="panel-label">弓法 <span>BOWING</span></div>
           <div class="segmented three" id="bowing" role="group" aria-label="选择弓法">
             <button class="seg is-active" type="button" data-bowing="legato">
-              <span>连弓</span><small>LEGATO</small>
+              <span>连弓</span><small>LEGATO</small><i class="seg-key">[</i>
             </button>
             <button class="seg" type="button" data-bowing="detache">
-              <span>分弓</span><small>DÉTACHÉ</small>
+              <span>分弓</span><small>DÉTACHÉ</small><i class="seg-key">]</i>
             </button>
             <button class="seg" type="button" data-bowing="spiccato">
-              <span>跳弓</span><small>SPICCATO</small>
+              <span>跳弓</span><small>SPICCATO</small><i class="seg-key">\</i>
             </button>
           </div>
           <div class="switch-row">
             <button class="switch" id="harmonicBtn" type="button" aria-pressed="false">
-              <span>泛音</span><small>HARMONIC</small>
+              <span>泛音</span><small>HARMONIC</small><i class="seg-key">-</i>
             </button>
             <button class="switch" id="sordinoBtn" type="button" aria-pressed="false">
-              <span>弱音器</span><small>SORDINO</small>
+              <span>弱音器</span><small>SORDINO</small><i class="seg-key">=</i>
             </button>
           </div>
         </div>
@@ -180,7 +181,7 @@
       <p class="splash-status" id="loadText">正在装载琴弦…</p>
 
       <button class="enter-btn" id="startBtn" type="button" disabled>进入琴房</button>
-      <p class="splash-hint">按住琴键运弓 · 松开即止</p>
+      <p class="splash-hint">按住空格运弓 · 按住琴键按弦</p>
     </div>
   </div>
 
@@ -191,30 +192,31 @@
       <h2 id="helpTitle">如何演奏</h2>
       <div class="help-grid">
         <div>
-          <h3>指板</h3>
-          <p>四行对应小提琴的四根弦：<b>E、A、D、G</b>。每一列是一个半音，左端是空弦。键盘上对应的键位已标在琴键上。</p>
+          <h3>空格 = 运弓</h3>
+          <p>这是一把要"拉"的琴：<b>按住空格</b>才运弓出声，松开立刻停。只按琴键是按弦，不拉不响——和真琴一致。</p>
         </div>
         <div>
-          <h3>按住才响</h3>
-          <p>按住任意琴键即开始运弓，松开立即静音。同一根弦上换键会滑过去；不同弦可以同时发声。窗口失焦时所有音会自动停止。</p>
+          <h3>字母 = 按弦</h3>
+          <p>四行键位对应四根弦，左端是空弦。按住空格再按 <kbd>1</kbd>、<kbd>Q</kbd>、<kbd>A</kbd>、<kbd>Z</kbd> 就是四根空弦的音。同一根弦换指会滑过去；多根弦按着不放，一弓拉过去就是双音。</p>
         </div>
         <div>
           <h3>每根弦各自的奏法</h3>
-          <p>右侧四个弦钮可以单独切换 <b>连弓 / 拨弦</b>——比如 E 弦拨弦、A 弦连弓，同时进行，就像真的一手拨一手拉。` 键一键全切，<kbd>Alt</kbd>+<kbd>1</kbd>–<kbd>4</kbd> 切单根。</p>
+          <p>四个弦钮可单独切换 <b>连弓 / 拨弦</b>。拨弦不需要空格，按下即响——所以可以 E 弦拨、A 弦拉，同时进行。<kbd>Alt</kbd>+<kbd>1</kbd>–<kbd>4</kbd> 切单根，` 一键全切。</p>
         </div>
         <div>
           <h3>弓法</h3>
-          <p><b>连弓 LEGATO</b>：同弦换音不重新起弓。<b>分弓 DÉTACHÉ</b>：每个音重新起弓。<b>跳弓 SPICCATO</b>：短促有弹性，按住也只响一小段。</p>
+          <p><kbd>[</kbd> 连弓 LEGATO（换指不重新起弓）· <kbd>]</kbd> 分弓 DÉTACHÉ（每音重新起弓）· <kbd>\</kbd> 跳弓 SPICCATO（短促，按住也只响一小段）。</p>
         </div>
         <div>
           <h3>泛音与弱音器</h3>
-          <p><b>泛音 HARMONIC</b>：高八度、清亮。<b>弱音器 SORDINO</b>：切掉高频，暗而柔。两者可以叠加。</p>
+          <p><kbd>-</kbd> 泛音 HARMONIC：高八度、清亮 · <kbd>=</kbd> 弱音器 SORDINO：暗而柔。可叠加。</p>
         </div>
         <div>
           <h3>表情</h3>
-          <p><kbd>Shift</kbd> 重音，<kbd>↑</kbd><kbd>↓</kbd> 调力度，<kbd>←</kbd><kbd>→</kbd> 调揉弦。右侧滑杆同样可以控制力度、揉弦与空间。</p>
+          <p><kbd>Shift</kbd> 重音 · <kbd>↑</kbd><kbd>↓</kbd> 力度 · <kbd>←</kbd><kbd>→</kbd> 揉弦 · <kbd>Esc</kbd> 全部停止。松手细节：松开空格或窗口失焦都会自动收声。</p>
         </div>
       </div>
+      <p class="help-lead">按弦键位（按住 <kbd>Space</kbd> 运弓后才发声）</p>
       <div class="help-keys">
         <div><span>E 弦</span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd><kbd>5</kbd><kbd>6</kbd><kbd>7</kbd><kbd>8</kbd><kbd>9</kbd><kbd>0</kbd></div>
         <div><span>A 弦</span><kbd>Q</kbd><kbd>W</kbd><kbd>E</kbd><kbd>R</kbd><kbd>T</kbd><kbd>Y</kbd><kbd>U</kbd><kbd>I</kbd><kbd>O</kbd><kbd>P</kbd></div>

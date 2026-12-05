@@ -236,6 +236,40 @@ body {
 }
 
 .dyn-caption { display: block; margin-top: 6px; font-size: 11px; color: var(--muted); }
+
+.seg-key {
+  position: absolute;
+  top: 3px;
+  right: 5px;
+  font-style: normal;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  line-height: 1;
+  color: var(--muted-2);
+  opacity: 0.85;
+}
+
+.seg.is-active .seg-key { color: rgba(42, 26, 13, 0.5); }
+.switch[aria-pressed="true"] .seg-key { color: rgba(240, 192, 120, 0.6); }
+
+.bow-state {
+  display: inline-block;
+  margin-top: 7px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--muted-2);
+  transition: color 0.15s, background 0.15s, border-color 0.15s;
+}
+
+.bow-state.is-bowing {
+  color: #2a1a0d;
+  border-color: var(--gold);
+  background: linear-gradient(180deg, #f5cd92, #e0ae68);
+  box-shadow: 0 0 16px rgba(240, 192, 120, 0.35);
+}
 .dyn-caption b { font-family: var(--font-mono); color: var(--gold); font-weight: 500; }
 
 /* ---------- 指板 ---------- */
@@ -491,6 +525,7 @@ kbd {
 .switch-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
 
 .switch {
+  position: relative;
   display: flex;
   align-items: baseline;
   justify-content: center;
@@ -520,6 +555,7 @@ kbd {
 
 
 .seg {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -826,6 +862,13 @@ input[type="range"]:focus-visible { outline: 2px solid var(--gold-soft); outline
 }
 
 .help-grid p { margin: 0; font-size: 12.5px; color: var(--muted); line-height: 1.6; }
+
+.help-lead {
+  margin: 18px 0 8px;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--muted-2);
+}
 
 .help-keys {
   display: flex;

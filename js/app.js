@@ -42,6 +42,7 @@
     noteFreq: $('#noteFreq'),
     stringName: $('#stringName'),
     bowArrow: $('#bowArrow'),
+    bowState: $('#bowState'),
     bowText: $('#bowText'),
     dynFill: $('#dynFill'),
     dynValue: $('#dynValue'),
@@ -82,9 +83,11 @@
   let vibratoLfo = null;
 
   const voices = new Map();       // stringIndex -> voice
-  // 当前按下的音符，顺序即按下顺序；id 是物理键码或指针标识。
-  // 这是一个单一事实来源：音频、界面高亮、看门狗都用它，避免三处状态互相漂移。
-  const active = [];
+  // 手指状态：每根弦一个栈（同一根弦上后按的覆盖先按的，松开回到上一个）
+  // 按键只决定音高，不发声；发声由"是否正在运弓"决定。
+  const fingers = new Map();
+  let bowingActive = false;   // 空格按住 = 正在运弓
+  let bowStroke = 0;
   const buffers = new Map();      // 合成：`stringId:anchor:layer:kind`；采样：`kind|note|layer`
   const samplePacks = new Map();  // 真实采样：`kind|layer` -> [{ midi, hz, buffer }]
   let usingSamples = false;
@@ -516,6 +519,8 @@
       return;
     }
 
+    if (!bowingActive) return;   // 没在运弓：按弦不发声音
+
     const current = voices.get(stringIdx);
     const canGlide = bowing === 'legato' && current && current.mode === 'arco' && current.src;
 
@@ -547,41 +552,87 @@
     }, seconds * 1000);
   }
 
-  /** 按下：同一个 id 再次按下视为"上一次的松开丢了"，就地重置这条记录 */
-  function noteDown(id, stringIdx, keyIdx) {
-    const existing = active.findIndex((a) => a.id === id);
-    if (existing >= 0) active.splice(existing, 1);
-    active.push({ id, si: stringIdx, ki: keyIdx });
-    attack(stringIdx, keyIdx);
-  }
+  /** 手指按到弦上：只决定音高。拨弦按下即响，连弓要等运弓 */
+  function fingerDown(id, stringIdx, keyIdx) {
+    let entry = fingers.get(stringIdx);
+    if (!entry) {
+      entry = { stack: [] };
+      fingers.set(stringIdx, entry);
+    }
+    // 同一个键再次按下 = 上一次的松开丢了，就地重置这条记录
+    entry.stack = entry.stack.filter((f) => f.id !== id);
+    entry.stack.push({ id, ki: keyIdx });
 
-  /** 松开：不依赖任何计数，最终要么滑回该弦剩下的音，要么彻底停掉 */
-  function noteUp(id) {
-    const idx = active.findIndex((a) => a.id === id);
-    if (idx < 0) return;
-    const note = active[idx];
-    active.splice(idx, 1);
+    paintKey(stringIdx, keyIdx, true);
+    paintReadout(stringIdx, keyIdx);
 
-    paintKey(note.si, note.ki, false);
-
-    const rest = active.filter((a) => a.si === note.si);
-    if (rest.length) {
-      const last = rest[rest.length - 1];
-      const voice = voices.get(note.si);
-      if (voice && voice.mode === 'arco' && voice.anchorHz) {
-        const rate = clamp(freqOf(note.si, last.ki) / voice.anchorHz, 0.5, 2);
-        voice.src.playbackRate.setTargetAtTime(rate, now(), 0.045);
-        voice.keyIdx = last.ki;
-      }
-      paintReadout(note.si, last.ki);
+    if (stringModes[stringIdx] === 'pizz') {
+      startPizz(stringIdx, keyIdx);
       return;
     }
-
-    stopString(note.si);
-    if (!voices.size) clearReadout();
+    if (bowingActive) attack(stringIdx, keyIdx);
   }
 
-  /** 兜底：某根弦上已经没有按住的键，却还在响/还亮着，强制清干净 */
+  /** 松指：仍有别的指头按着就滑回那个音，否则这根弦停下来 */
+  function fingerUp(id) {
+    for (const [stringIdx, entry] of fingers) {
+      const idx = entry.stack.findIndex((f) => f.id === id);
+      if (idx < 0) continue;
+
+      const removed = entry.stack.splice(idx, 1)[0];
+      paintKey(stringIdx, removed.ki, false);
+
+      if (entry.stack.length) {
+        const top = entry.stack[entry.stack.length - 1];
+        paintReadout(stringIdx, top.ki);
+        if (bowingActive && stringModes[stringIdx] === 'arco') {
+          const voice = voices.get(stringIdx);
+          if (voice && voice.mode === 'arco' && bowing === 'legato' && voice.anchorHz) {
+            const hz = freqOf(stringIdx, top.ki) * (harmonic ? 2 : 1);
+            voice.src.playbackRate.setTargetAtTime(clamp(hz / voice.anchorHz, 0.5, 2), now(), 0.045);
+            voice.keyIdx = top.ki;
+          } else if (voice) {
+            stopString(stringIdx);
+            attack(stringIdx, top.ki);
+          }
+        }
+        return;
+      }
+
+      fingers.delete(stringIdx);
+      stopString(stringIdx);
+      if (!voices.size) clearReadout();
+      return;
+    }
+  }
+
+  /** 起弓：空格按下。所有"按着弦"的音同时发声，就像一弓拉过几根弦 */
+  function bowStart() {
+    if (bowingActive) return;
+    bowingActive = true;
+    bowStroke += 1;
+    bowDown = bowStroke % 2 === 1;
+    paintBow();
+    paintBowState();
+    fingers.forEach((entry, stringIdx) => {
+      if (stringModes[stringIdx] !== 'arco') return;
+      const top = entry.stack[entry.stack.length - 1];
+      if (top) attack(stringIdx, top.ki);
+    });
+  }
+
+  /** 收弓：空格松开，所有连弓声部立即停止 */
+  function bowStop() {
+    if (!bowingActive) return;
+    bowingActive = false;
+    paintBowState();
+    [...voices.keys()].forEach((stringIdx) => {
+      const voice = voices.get(stringIdx);
+      if (voice && voice.mode === 'arco') stopString(stringIdx);
+    });
+  }
+
+  /** 兜底：某根弦没有手指、或没在运弓却还在响/还亮着，强制清干净 */
   function forceReleaseString(stringIdx) {
     stopString(stringIdx);
     document
@@ -609,9 +660,11 @@
   }
 
   function stopAll() {
-    active.length = 0;
+    fingers.clear();
+    bowingActive = false;
     [...voices.keys()].forEach(stopString);
     silenceBus();
+    paintBowState();
     document.querySelectorAll('.fkey.is-on').forEach((el) => el.classList.remove('is-on'));
     clearReadout();
   }
@@ -623,6 +676,13 @@
       '.fkey[data-si="' + stringIdx + '"][data-ki="' + keyIdx + '"]'
     );
     if (el) el.classList.toggle('is-on', on);
+  }
+
+  function paintBowState() {
+    if (!els.bowState) return;
+    els.bowState.textContent = bowingActive ? '运弓中' : '待运弓';
+    els.bowState.classList.toggle('is-bowing', bowingActive);
+    els.bowState.classList.toggle('is-idle', !bowingActive);
   }
 
   function paintBow() {
@@ -683,9 +743,9 @@
           ev.preventDefault();
           if (!ready) return;
           if (ctx.state === 'suspended') ctx.resume();
-          noteDown('ptr:' + si + ':' + ki, si, ki);
+          fingerDown('ptr:' + si + ':' + ki, si, ki);
         });
-        const up = () => noteUp('ptr:' + si + ':' + ki);
+        const up = () => fingerUp('ptr:' + si + ':' + ki);
         btn.addEventListener('pointerup', up);
         btn.addEventListener('pointerleave', up);
         btn.addEventListener('pointercancel', up);
@@ -727,7 +787,7 @@
   /** 全部弦一起切换 */
   function setArticulation(mode) {
     stringModes.fill(mode);
-    active.length = 0;
+    fingers.clear();
     stopAll();
     paintStringChips();
     toast(mode === 'arco' ? '全部弦：连弓' : '全部弦：拨弦');
@@ -816,14 +876,16 @@
     els.demoBtn.classList.add('is-on');
     const prevModes = stringModes.slice();
     stringModes.fill('arco');
+    bowStart();
 
     DEMO.forEach((n) => {
       const id = 'demo:' + n.s + ':' + n.k + ':' + n.at;
-      demoTimers.push(setTimeout(() => noteDown(id, n.s, n.k), n.at * 1000));
-      demoTimers.push(setTimeout(() => noteUp(id), (n.at + n.dur) * 1000));
+      demoTimers.push(setTimeout(() => fingerDown(id, n.s, n.k), n.at * 1000));
+      demoTimers.push(setTimeout(() => fingerUp(id), (n.at + n.dur) * 1000));
     });
     demoTimers.push(setTimeout(() => {
       demoTimers = [];
+      bowStop();
       stringModes.splice(0, stringModes.length, ...prevModes);
       els.demoLabel.textContent = '试听';
       els.demoBtn.classList.remove('is-on');
@@ -917,6 +979,16 @@
         els.helpModal.classList.remove('is-open');
         return;
       }
+      if (ev.code === 'Space') {
+        ev.preventDefault();
+        bowStart();
+        return;
+      }
+      if (ev.code === 'BracketLeft') { ev.preventDefault(); setBowing('legato'); return; }
+      if (ev.code === 'BracketRight') { ev.preventDefault(); setBowing('detache'); return; }
+      if (ev.code === 'Backslash') { ev.preventDefault(); setBowing('spiccato'); return; }
+      if (ev.code === 'Minus') { ev.preventDefault(); setSwitch('harmonic'); return; }
+      if (ev.code === 'Equal') { ev.preventDefault(); setSwitch('sordino'); return; }
       if (ev.code === 'Backquote') {
         ev.preventDefault();
         setArticulation(stringModes.every((m) => m === 'pizz') ? 'arco' : 'pizz');
@@ -957,13 +1029,18 @@
       if (!ready) return;
       ev.preventDefault();
       if (ctx.state === 'suspended') ctx.resume();
-      noteDown(ev.code, hit[0], hit[1]);
+      fingerDown(ev.code, hit[0], hit[1]);
     });
 
     window.addEventListener('keyup', (ev) => {
+      if (ev.code === 'Space') {
+        ev.preventDefault();
+        bowStop();
+        return;
+      }
       const hit = KEY_TO_NOTE.get(ev.code);
       if (!hit) return;
-      noteUp(ev.code);
+      fingerUp(ev.code);
     });
 
     window.addEventListener('blur', stopAll);
@@ -973,7 +1050,11 @@
     window.addEventListener('pagehide', stopAll);
     // 指针在按钮外松开时也要能收尾
     window.addEventListener('pointerup', () => {
-      active.filter((a) => a.id.startsWith('ptr:')).forEach((a) => noteUp(a.id));
+      [...fingers.values()].forEach((entry) => {
+        entry.stack
+          .filter((f) => f.id.startsWith('ptr:'))
+          .forEach((f) => fingerUp(f.id));
+      });
     });
     window.addEventListener('pointerdown', () => {
       if (ready && ctx && ctx.state === 'suspended') ctx.resume();
@@ -1005,6 +1086,7 @@
     renderStringChips();
     paintDynamics();
     paintBow();
+    paintBowState();
     setStatus('正在准备音频引擎…');
 
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -1039,14 +1121,18 @@
     setInterval(() => {
       if (voices.size) {
         [...voices.keys()].forEach((stringIdx) => {
-          if (!active.some((a) => a.si === stringIdx)) forceReleaseString(stringIdx);
+          const voice = voices.get(stringIdx);
+          const noFinger = !fingers.has(stringIdx);
+          const arcoWithoutBow = voice && voice.mode === 'arco' && !bowingActive;
+          if (noFinger || arcoWithoutBow) forceReleaseString(stringIdx);
         });
       }
-      // 界面残留：亮着但没有对应按下的键
+      // 界面残留：亮着但没有手指按着
       document.querySelectorAll('.fkey.is-on').forEach((el) => {
         const si = Number(el.dataset.si);
         const ki = Number(el.dataset.ki);
-        if (!active.some((a) => a.si === si && a.ki === ki)) el.classList.remove('is-on');
+        const entry = fingers.get(si);
+        if (!entry || !entry.stack.some((f) => f.ki === ki)) el.classList.remove('is-on');
       });
     }, 150);
     els.startBtn.disabled = false;
@@ -1063,9 +1149,12 @@
       : buffers.size),
     source: () => (usingSamples ? 'samples' : 'synth'),
     busGain: () => (bus ? bus.gain.value : -1),
-    press: (si, ki) => noteDown('dbg:' + si + ':' + ki, si, ki),
-    release: (si, ki) => noteUp('dbg:' + si + ':' + ki),
-    held: () => active.length,
+    press: (si, ki) => fingerDown('dbg:' + si + ':' + ki, si, ki),
+    release: (si, ki) => fingerUp('dbg:' + si + ':' + ki),
+    held: () => [...fingers.values()].reduce((n, e) => n + e.stack.length, 0),
+    bowing: () => bowingActive,
+    bowStart,
+    bowStop,
     releaseAll: stopAll,
     setArticulation,
     toggleStringMode,
