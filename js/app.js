@@ -516,9 +516,10 @@
     paintReadout(stringIdx, keyIdx);
   }
 
-  /** 按下：同一个 id 重复按下会被忽略，避免长按/失焦导致计数错乱 */
+  /** 按下：同一个 id 再次按下视为"上一次的松开丢了"，就地重置这条记录 */
   function noteDown(id, stringIdx, keyIdx) {
-    if (active.some((a) => a.id === id)) return;
+    const existing = active.findIndex((a) => a.id === id);
+    if (existing >= 0) active.splice(existing, 1);
     active.push({ id, si: stringIdx, ki: keyIdx });
     attack(stringIdx, keyIdx);
   }

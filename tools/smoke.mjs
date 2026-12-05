@@ -135,6 +135,21 @@ try {
   assert(checks.blurred.lit === 0, '失焦后仍有键高亮: ' + checks.blurred.lit);
   await page.keyboard.up('1');
 
+  // 7e. 同一个键连续按两次（模拟上一次 keyup 丢失）不能被永久挡住
+  await page.keyboard.down('1');
+  await page.keyboard.down('1');
+  await page.waitForTimeout(200);
+  checks.duplicatePress = await page.evaluate(() => ({
+    voices: window.__violin.voiceCount(),
+    held: window.__violin.held()
+  }));
+  assert(checks.duplicatePress.held === 1, '重复按下后按键表应只有 1 条: ' + checks.duplicatePress.held);
+  assert(checks.duplicatePress.voices === 1, '重复按下后应只有 1 个 voice');
+  await page.keyboard.up('1');
+  await page.waitForTimeout(400);
+  checks.afterDuplicate = await page.evaluate(() => window.__violin.voiceCount());
+  assert(checks.afterDuplicate === 0, '重复按下后松开仍有 voice: ' + checks.afterDuplicate);
+
   // 8. 拨弦模式：按下不松开（拨弦是瞬时音，松开就会在 30ms 内淡出）
   await page.click('[data-mode="pizz"]');
   const pizzKey = page.locator('.fkey[data-si="1"][data-ki="4"]');
