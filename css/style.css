@@ -792,7 +792,9 @@ input[type="range"]:focus-visible { outline: 2px solid var(--gold-soft); outline
   .fkey-key { font-size: 12.5px; }
   .fkey-note { font-size: 8.5px; }
   .board-top { font-size: 7.5px; letter-spacing: 0.14em; }
+  /* 纵向排列时 flex-basis 会变成高度下限，必须清掉，否则每块被撑到 220px */
   .panel { flex-direction: column; }
+  .panel-block { flex: 0 1 auto; }
   .bow-readout { text-align: left; }
   .bow-line { justify-content: flex-start; }
   .footer { font-size: 10px; }
