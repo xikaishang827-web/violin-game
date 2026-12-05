@@ -1,0 +1,57 @@
+name: Verify
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  static:
+    name: 语法与引用检查
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: JavaScript 语法
+        run: |
+          node --check js/app.js
+          node --check js/samples.js
+          node --check tools/smoke.mjs
+          node --check tools/check-refs.mjs
+
+      - name: 资源引用完整、无外部 CDN
+        run: node tools/check-refs.mjs
+
+  smoke:
+    name: 无头浏览器冒烟
+    runs-on: ubuntu-latest
+    needs: static
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: 安装 Playwright
+        run: |
+          npm init -y >/dev/null
+          npm i --no-audit --no-fund playwright@1.49.0
+          npx playwright install --with-deps chromium
+
+      - name: 拉响一遍（发声 / 滑音 / 双弦 / 拨弦 / 布局）
+        run: node tools/smoke.mjs
+
+      - name: 保存截图
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: |
+            tools/shot-hero.png
+            tools/shot-mobile.png
+          if-no-files-found: warn
