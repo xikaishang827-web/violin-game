@@ -87,16 +87,18 @@ try {
   checks.afterRelease = await page.evaluate(() => window.__violin.voiceCount());
   assert(checks.afterRelease === 0, '松键后仍有 voice 残留: ' + checks.afterRelease);
 
-  // 8. 拨弦模式
+  // 8. 拨弦模式：按下不松开（拨弦是瞬时音，松开就会在 30ms 内淡出）
   await page.click('[data-mode="pizz"]');
-  await page.click('.fkey[data-si="1"][data-ki="4"]');
-  await page.waitForTimeout(300);
+  const pizzKey = page.locator('.fkey[data-si="1"][data-ki="4"]');
+  await pizzKey.dispatchEvent('pointerdown');
+  await page.waitForTimeout(200);
   checks.pizz = await page.evaluate(() => ({
     voices: window.__violin.voiceCount(),
     articulation: window.__violin.config().articulation
   }));
   assert(checks.pizz.articulation === 'pizz', '拨弦模式没有切换');
   assert(checks.pizz.voices >= 1, '拨弦没有发声');
+  await pizzKey.dispatchEvent('pointerup');
 
   // 9. 拨弦键 ` 切回连弓
   await page.keyboard.press('Backquote');
