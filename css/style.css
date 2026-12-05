@@ -449,6 +449,75 @@ kbd {
 }
 
 .segmented { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.segmented.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.segmented.three .seg { padding: 9px 4px; font-size: 12px; }
+.segmented.three .seg small { font-size: 7.5px; letter-spacing: 0.14em; }
+
+.string-chips {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 8px 2px 7px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+  transition: border-color 0.18s, background 0.18s, color 0.18s;
+}
+
+.chip b { font-family: var(--font-mono); font-size: 12px; font-weight: 600; color: var(--gold); }
+.chip span { font-size: 9px; letter-spacing: 0.06em; }
+
+.chip:hover { border-color: var(--gold-soft); }
+
+.chip.is-pizz {
+  border-color: rgba(216, 138, 96, 0.55);
+  background: linear-gradient(180deg, rgba(216, 138, 96, 0.22), rgba(216, 138, 96, 0.06));
+  color: #f0c7a8;
+}
+
+.chip.is-pizz span { color: #e0a883; }
+
+.switch-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
+
+.switch {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 5px;
+  padding: 8px 4px;
+  border-radius: 9px;
+  border: 1px dashed rgba(240, 192, 120, 0.22);
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition: color 0.18s, border-color 0.18s, background 0.18s;
+}
+
+.switch small { font-size: 7.5px; letter-spacing: 0.14em; color: var(--muted-2); }
+.switch:hover { color: var(--ink); border-color: var(--gold-soft); }
+
+.switch[aria-pressed="true"] {
+  border-style: solid;
+  border-color: var(--gold);
+  background: rgba(240, 192, 120, 0.14);
+  color: var(--gold);
+}
+
+.switch[aria-pressed="true"] small { color: rgba(240, 192, 120, 0.7); }
+
 
 .seg {
   display: flex;

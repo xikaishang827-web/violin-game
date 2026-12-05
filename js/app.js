@@ -52,6 +52,10 @@
     vibrato: $('#vibrato'),
     reverb: $('#reverb'),
     articulation: $('#articulation'),
+    stringChips: $('#stringChips'),
+    bowing: $('#bowing'),
+    harmonicBtn: $('#harmonicBtn'),
+    sordinoBtn: $('#sordinoBtn'),
     splash: $('#splash'),
     loadFill: $('#loadFill'),
     loadText: $('#loadText'),
@@ -87,7 +91,10 @@
 
   let ready = false;
   let started = false;
-  let articulation = 'arco';
+  const stringModes = ['arco', 'arco', 'arco', 'arco'];  // 每根弦单独：arco / pizz
+  let bowing = 'legato';   // legato 连弓 / detache 分弓 / spiccato 跳弓
+  let harmonic = false;
+  let sordino = false;
   let dynamics = 68;
   let vibratoAmount = 0;
   let reverbAmount = 30;
@@ -417,18 +424,22 @@
     const src = ctx.createBufferSource();
     src.buffer = tone.buf;
     src.loop = true;
-    src.playbackRate.value = clamp(targetHz / tone.anchorFreq, 0.5, 2);
+    // 泛音：抬高八度并压暗，得到清亮的泛音色
+    const octave = harmonic ? 2 : 1;
+    src.playbackRate.value = clamp((targetHz * octave) / tone.anchorFreq, 0.5, 2);
 
     const lp = ctx.createBiquadFilter();
     lp.type = 'lowpass';
-    lp.frequency.value = cutoffFor();
+    const baseCut = harmonic ? Math.min(cutoffFor() * 1.8, 12000) : cutoffFor();
+    lp.frequency.value = sordino ? Math.min(baseCut, 1500) : baseCut;
     lp.Q.value = 0.6;
 
     openBus();
     const gain = ctx.createGain();
     // 弱奏层采样已被归一化到接近满幅，这里按力度层压回去，保留强弱对比
     const layerScale = tone.layer === 'f' ? 1 : 0.6;
-    const peak = velocityGain() * 0.45 * layerScale;
+    const timbreScale = (harmonic ? 0.55 : 1) * (sordino ? 0.85 : 1);
+    const peak = velocityGain() * 0.45 * layerScale * timbreScale;
     const t = now();
     gain.gain.setValueAtTime(0.0001, t);
     gain.gain.exponentialRampToValueAtTime(peak, t + 0.05);
@@ -458,18 +469,19 @@
     const tone = toneBuffer(stringIdx, keyIdx, 'pizz');
     if (!tone) return;
 
-    const targetHz = freqOf(stringIdx, keyIdx);
+    const targetHz = freqOf(stringIdx, keyIdx) * (harmonic ? 2 : 1);
     const src = ctx.createBufferSource();
     src.buffer = tone.buf;
     src.playbackRate.value = clamp(targetHz / tone.anchorFreq, 0.5, 2);
 
     const lp = ctx.createBiquadFilter();
     lp.type = 'lowpass';
-    lp.frequency.value = cutoffFor();
+    lp.frequency.value = sordino ? Math.min(cutoffFor(), 1500) : cutoffFor();
 
     openBus();
     const gain = ctx.createGain();
-    gain.gain.value = velocityGain() * 0.6 * (tone.layer === 'f' ? 1 : 0.62);
+    gain.gain.value = velocityGain() * 0.6 * (tone.layer === 'f' ? 1 : 0.62)
+      * (harmonic ? 0.6 : 1) * (sordino ? 0.85 : 1);
 
     src.connect(lp).connect(gain).connect(bus);
     const t = now();
@@ -495,11 +507,20 @@
   }
 
   function attack(stringIdx, keyIdx) {
-    const current = voices.get(stringIdx);
-    if (articulation === 'pizz') {
+    const mode = stringModes[stringIdx];
+
+    if (mode === 'pizz') {
       startPizz(stringIdx, keyIdx);
-    } else if (current && current.mode === 'arco' && current.src) {
-      const targetHz = freqOf(stringIdx, keyIdx);
+      paintKey(stringIdx, keyIdx, true);
+      paintReadout(stringIdx, keyIdx);
+      return;
+    }
+
+    const current = voices.get(stringIdx);
+    const canGlide = bowing === 'legato' && current && current.mode === 'arco' && current.src;
+
+    if (canGlide) {
+      const targetHz = freqOf(stringIdx, keyIdx) * (harmonic ? 2 : 1);
       const rate = clamp(targetHz / current.anchorHz, 0.5, 2);
       const t = now();
       current.src.playbackRate.cancelScheduledValues(t);
@@ -508,12 +529,22 @@
       current.lp.frequency.setTargetAtTime(cutoffFor(), t, 0.05);
       current.keyIdx = keyIdx;
     } else {
+      if (current) stopString(stringIdx);
       startArco(stringIdx, keyIdx);
+      if (bowing === 'spiccato') scheduleShortNote(stringIdx, 0.17);
     }
-
 
     paintKey(stringIdx, keyIdx, true);
     paintReadout(stringIdx, keyIdx);
+  }
+
+  /** 跳弓：不管按多久，音只存在一小段 */
+  function scheduleShortNote(stringIdx, seconds) {
+    const voice = voices.get(stringIdx);
+    if (!voice) return;
+    voice.shortTimer = setTimeout(() => {
+      if (voices.get(stringIdx) === voice) stopString(stringIdx);
+    }, seconds * 1000);
   }
 
   /** 按下：同一个 id 再次按下视为"上一次的松开丢了"，就地重置这条记录 */
@@ -569,6 +600,7 @@
       if (voice.mode === 'pizz') voice.src.stop(t + 0.06);
       else voice.src.stop(t + 0.3);
     } catch (e) { /* 已经停止 */ }
+    if (voice.shortTimer) clearTimeout(voice.shortTimer);
     if (voice.vib) {
       try { voice.vib.disconnect(); } catch (e) { /* noop */ }
     }
@@ -672,14 +704,87 @@
     });
   }
 
-  function setArticulation(mode) {
-    articulation = mode;
+  function paintStringChips() {
+    if (!els.stringChips) return;
+    els.stringChips.querySelectorAll('.chip').forEach((chip) => {
+      const si = Number(chip.dataset.si);
+      const isPizz = stringModes[si] === 'pizz';
+      chip.classList.toggle('is-pizz', isPizz);
+      chip.setAttribute('aria-pressed', isPizz ? 'true' : 'false');
+      const label = chip.querySelector('span');
+      if (label) label.textContent = isPizz ? '拨弦' : '连弓';
+    });
+
+    const allArco = stringModes.every((m) => m === 'arco');
+    const allPizz = stringModes.every((m) => m === 'pizz');
     els.articulation.querySelectorAll('.seg').forEach((btn) => {
-      btn.classList.toggle('is-active', btn.dataset.mode === mode);
-      btn.setAttribute('aria-pressed', btn.dataset.mode === mode ? 'true' : 'false');
+      const on = (btn.dataset.mode === 'arco' && allArco) || (btn.dataset.mode === 'pizz' && allPizz);
+      btn.classList.toggle('is-active', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
+  /** 全部弦一起切换 */
+  function setArticulation(mode) {
+    stringModes.fill(mode);
+    active.length = 0;
+    stopAll();
+    paintStringChips();
+    toast(mode === 'arco' ? '全部弦：连弓' : '全部弦：拨弦');
+  }
+
+  /** 只切换一根弦：这样一根弦拨弦、另一根弦连弓可以同时进行 */
+  function toggleStringMode(si) {
+    stringModes[si] = stringModes[si] === 'arco' ? 'pizz' : 'arco';
+    stopString(si);
+    paintStringChips();
+    toast(STRINGS[si].id + ' 弦：' + (stringModes[si] === 'pizz' ? '拨弦' : '连弓'));
+  }
+
+  function setBowing(mode) {
+    bowing = mode;
+    els.bowing.querySelectorAll('.seg').forEach((btn) => {
+      const on = btn.dataset.bowing === mode;
+      btn.classList.toggle('is-active', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
     stopAll();
-    toast(mode === 'arco' ? '连弓' : '拨弦');
+    toast({ legato: '连弓：同弦换音滑过去', detache: '分弓：每个音重新起弓', spiccato: '跳弓：短促有弹性' }[mode] || mode);
+  }
+
+  function setSwitch(which) {
+    if (which === 'harmonic') harmonic = !harmonic;
+    else sordino = !sordino;
+    els.harmonicBtn.setAttribute('aria-pressed', harmonic ? 'true' : 'false');
+    els.sordinoBtn.setAttribute('aria-pressed', sordino ? 'true' : 'false');
+    toast(which === 'harmonic'
+      ? (harmonic ? '泛音：高八度、清亮' : '泛音：关')
+      : (sordino ? '弱音器：暗而柔' : '弱音器：关'));
+  }
+
+  function setVibrato(value) {
+    const val = clamp(Math.round(value), 0, 100);
+    vibratoAmount = val / 100;
+    els.vibrato.value = String(val);
+    els.vibOut.textContent = String(val);
+    voices.forEach((voice) => {
+      if (voice.vib) voice.vib.gain.setTargetAtTime(vibratoAmount * 0.22, now(), 0.05);
+    });
+  }
+
+  function renderStringChips() {
+    if (!els.stringChips) return;
+    els.stringChips.textContent = '';
+    STRINGS.forEach((s, si) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'chip';
+      btn.dataset.si = String(si);
+      btn.innerHTML = '<b>' + s.id + '</b><span>连弓</span>';
+      btn.addEventListener('click', () => toggleStringMode(si));
+      els.stringChips.appendChild(btn);
+    });
+    paintStringChips();
   }
 
   /* ---------------------------------------------------------------- 示范 */
@@ -709,8 +814,8 @@
     if (ctx.state === 'suspended') ctx.resume();
     els.demoLabel.textContent = '停止';
     els.demoBtn.classList.add('is-on');
-    const prevArticulation = articulation;
-    articulation = 'arco';
+    const prevModes = stringModes.slice();
+    stringModes.fill('arco');
 
     DEMO.forEach((n) => {
       const id = 'demo:' + n.s + ':' + n.k + ':' + n.at;
@@ -719,7 +824,7 @@
     });
     demoTimers.push(setTimeout(() => {
       demoTimers = [];
-      articulation = prevArticulation;
+      stringModes.splice(0, stringModes.length, ...prevModes);
       els.demoLabel.textContent = '试听';
       els.demoBtn.classList.remove('is-on');
     }, (DEMO[DEMO.length - 1].at + DEMO[DEMO.length - 1].dur + 0.3) * 1000));
@@ -784,18 +889,20 @@
       if (btn) setArticulation(btn.dataset.mode);
     });
 
+    els.bowing.addEventListener('click', (ev) => {
+      const btn = ev.target.closest('.seg');
+      if (btn) setBowing(btn.dataset.bowing);
+    });
+
+    els.harmonicBtn.addEventListener('click', () => setSwitch('harmonic'));
+    els.sordinoBtn.addEventListener('click', () => setSwitch('sordino'));
+
     els.dynamics.addEventListener('input', () => {
       dynamics = Number(els.dynamics.value);
       paintDynamics();
     });
 
-    els.vibrato.addEventListener('input', () => {
-      vibratoAmount = clamp(Number(els.vibrato.value) / 100, 0, 1);
-      els.vibOut.textContent = String(Math.round(Number(els.vibrato.value)));
-      voices.forEach((v) => {
-        if (v.vib) v.vib.gain.setTargetAtTime(vibratoAmount * 0.22, now(), 0.05);
-      });
-    });
+    els.vibrato.addEventListener('input', () => setVibrato(Number(els.vibrato.value)));
 
     els.reverb.addEventListener('input', () => {
       reverbAmount = clamp(Number(els.reverb.value), 0, 100);
@@ -812,7 +919,20 @@
       }
       if (ev.code === 'Backquote') {
         ev.preventDefault();
-        setArticulation(articulation === 'arco' ? 'pizz' : 'arco');
+        setArticulation(stringModes.every((m) => m === 'pizz') ? 'arco' : 'pizz');
+        return;
+      }
+      if (ev.altKey) {
+        const idx = ['Digit1', 'Digit2', 'Digit3', 'Digit4'].indexOf(ev.code);
+        if (idx >= 0) {
+          ev.preventDefault();
+          toggleStringMode(idx);
+          return;
+        }
+      }
+      if (ev.code === 'ArrowLeft' || ev.code === 'ArrowRight') {
+        ev.preventDefault();
+        setVibrato(Number(els.vibrato.value) + (ev.code === 'ArrowRight' ? 6 : -6));
         return;
       }
       if (ev.code === 'ArrowUp') {
@@ -882,6 +1002,7 @@
 
   async function boot() {
     renderFingerboard();
+    renderStringChips();
     paintDynamics();
     paintBow();
     setStatus('正在准备音频引擎…');
@@ -947,7 +1068,19 @@
     held: () => active.length,
     releaseAll: stopAll,
     setArticulation,
-    config: () => ({ dynamics, vibrato: vibratoAmount, reverb: reverbAmount, articulation })
+    toggleStringMode,
+    setBowing,
+    setSwitch,
+    setVibrato,
+    config: () => ({
+      dynamics,
+      vibrato: vibratoAmount,
+      reverb: reverbAmount,
+      articulation: stringModes.slice(),
+      bowing,
+      harmonic,
+      sordino
+    })
   };
 
   if (document.readyState === 'loading') {

@@ -84,20 +84,46 @@
           <div class="quick-tips">
             <span><kbd>Shift</kbd> 重音</span>
             <span><kbd>↑</kbd><kbd>↓</kbd> 力度</span>
-            <span><kbd>`</kbd> 拨弦</span>
+            <span><kbd>←</kbd><kbd>→</kbd> 揉弦</span>
+            <span><kbd>`</kbd> 全部拨弦</span>
+            <span><kbd>Alt</kbd>+<kbd>1</kbd>–<kbd>4</kbd> 单弦</span>
           </div>
         </div>
       </section>
 
       <aside class="panel" aria-label="音色控制">
         <div class="panel-block">
-          <div class="panel-label">演奏法 <span>ARTICULATION</span></div>
-          <div class="segmented" id="articulation" role="group" aria-label="选择演奏法">
+          <div class="panel-label">弦 · 演奏法 <span>STRINGS</span></div>
+          <div class="string-chips" id="stringChips" aria-label="每根弦的演奏法"></div>
+          <div class="segmented" id="articulation" role="group" aria-label="全部弦一起切换">
             <button class="seg is-active" type="button" data-mode="arco">
-              <span>连弓</span><small>ARCO</small>
+              <span>全部连弓</span><small>ARCO</small>
             </button>
             <button class="seg" type="button" data-mode="pizz">
-              <span>拨弦</span><small>PIZZ</small>
+              <span>全部拨弦</span><small>PIZZ</small>
+            </button>
+          </div>
+        </div>
+
+        <div class="panel-block">
+          <div class="panel-label">弓法 <span>BOWING</span></div>
+          <div class="segmented three" id="bowing" role="group" aria-label="选择弓法">
+            <button class="seg is-active" type="button" data-bowing="legato">
+              <span>连弓</span><small>LEGATO</small>
+            </button>
+            <button class="seg" type="button" data-bowing="detache">
+              <span>分弓</span><small>DÉTACHÉ</small>
+            </button>
+            <button class="seg" type="button" data-bowing="spiccato">
+              <span>跳弓</span><small>SPICCATO</small>
+            </button>
+          </div>
+          <div class="switch-row">
+            <button class="switch" id="harmonicBtn" type="button" aria-pressed="false">
+              <span>泛音</span><small>HARMONIC</small>
+            </button>
+            <button class="switch" id="sordinoBtn" type="button" aria-pressed="false">
+              <span>弱音器</span><small>SORDINO</small>
             </button>
           </div>
         </div>
@@ -170,12 +196,24 @@
           <p>四行对应小提琴的四根弦：<b>E、A、D、G</b>。每一列是一个半音，左端是空弦。键盘上对应的键位已标在琴键上。</p>
         </div>
         <div>
-          <h3>运弓</h3>
-          <p>按住任意琴键即开始运弓，松开即止。在同一根弦上换键，会像手指滑弦一样连奏；不同弦可以同时发声。</p>
+          <h3>按住才响</h3>
+          <p>按住任意琴键即开始运弓，松开立即静音。同一根弦上换键会滑过去；不同弦可以同时发声。窗口失焦时所有音会自动停止。</p>
+        </div>
+        <div>
+          <h3>每根弦各自的奏法</h3>
+          <p>右侧四个弦钮可以单独切换 <b>连弓 / 拨弦</b>——比如 E 弦拨弦、A 弦连弓，同时进行，就像真的一手拨一手拉。` 键一键全切，<kbd>Alt</kbd>+<kbd>1</kbd>–<kbd>4</kbd> 切单根。</p>
+        </div>
+        <div>
+          <h3>弓法</h3>
+          <p><b>连弓 LEGATO</b>：同弦换音不重新起弓。<b>分弓 DÉTACHÉ</b>：每个音重新起弓。<b>跳弓 SPICCATO</b>：短促有弹性，按住也只响一小段。</p>
+        </div>
+        <div>
+          <h3>泛音与弱音器</h3>
+          <p><b>泛音 HARMONIC</b>：高八度、清亮。<b>弱音器 SORDINO</b>：切掉高频，暗而柔。两者可以叠加。</p>
         </div>
         <div>
           <h3>表情</h3>
-          <p><kbd>Shift</kbd> 重音，<kbd>↑</kbd><kbd>↓</kbd> 调整力度，<kbd>`</kbd> 切换拨弦。右侧滑杆可以控制揉弦与空间感。</p>
+          <p><kbd>Shift</kbd> 重音，<kbd>↑</kbd><kbd>↓</kbd> 调力度，<kbd>←</kbd><kbd>→</kbd> 调揉弦。右侧滑杆同样可以控制力度、揉弦与空间。</p>
         </div>
       </div>
       <div class="help-keys">

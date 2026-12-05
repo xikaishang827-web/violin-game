@@ -150,7 +150,7 @@ try {
   checks.afterDuplicate = await page.evaluate(() => window.__violin.voiceCount());
   assert(checks.afterDuplicate === 0, '重复按下后松开仍有 voice: ' + checks.afterDuplicate);
 
-  // 8. 拨弦模式：按下不松开（拨弦是瞬时音，松开就会在 30ms 内淡出）
+  // 8. 全部拨弦：按下不松开（拨弦是瞬时音，松开就会在 30ms 内淡出）
   await page.click('[data-mode="pizz"]');
   const pizzKey = page.locator('.fkey[data-si="1"][data-ki="4"]');
   await pizzKey.dispatchEvent('pointerdown');
@@ -159,15 +159,71 @@ try {
     voices: window.__violin.voiceCount(),
     articulation: window.__violin.config().articulation
   }));
-  assert(checks.pizz.articulation === 'pizz', '拨弦模式没有切换');
+  assert(checks.pizz.articulation.every((m) => m === 'pizz'), '全部拨弦没有生效: ' + checks.pizz.articulation);
   assert(checks.pizz.voices >= 1, '拨弦没有发声');
   await pizzKey.dispatchEvent('pointerup');
 
-  // 9. 拨弦键 ` 切回连弓
+  // 9. 反引号一键切回全部连弓
   await page.keyboard.press('Backquote');
   await page.waitForTimeout(150);
   checks.toggle = await page.evaluate(() => window.__violin.config().articulation);
-  assert(checks.toggle === 'arco', '反引号没有切回连弓');
+  assert(checks.toggle.every((m) => m === 'arco'), '反引号没有切回连弓: ' + checks.toggle);
+
+  // 9b. 一根弦拨弦 + 另一根弦连弓，同时发声
+  await page.evaluate(() => window.__violin.toggleStringMode(0));   // E 弦切成拨弦
+  await page.waitForTimeout(120);
+  await page.keyboard.down('1');    // E 弦（拨弦）
+  await page.waitForTimeout(120);
+  await page.keyboard.down('q');    // A 弦（连弓）
+  await page.waitForTimeout(300);
+  checks.mixed = await page.evaluate(() => ({
+    modes: window.__violin.config().articulation,
+    voices: window.__violin.voiceCount()
+  }));
+  assert(checks.mixed.modes[0] === 'pizz' && checks.mixed.modes[1] === 'arco',
+    '每根弦的奏法没有独立: ' + checks.mixed.modes);
+  assert(checks.mixed.voices >= 2, '拨弦+连弓没有同时发声: ' + checks.mixed.voices);
+  await page.keyboard.up('1');
+  await page.keyboard.up('q');
+  await page.waitForTimeout(400);
+  await page.evaluate(() => window.__violin.toggleStringMode(0));   // 还原
+
+  // 9c. 弓法切换
+  await page.click('[data-bowing="detache"]');
+  await page.waitForTimeout(120);
+  checks.bowing = await page.evaluate(() => window.__violin.config().bowing);
+  assert(checks.bowing === 'detache', '分弓没有切换');
+  await page.click('[data-bowing="spiccato"]');
+  await page.keyboard.down('1');
+  await page.waitForTimeout(450);
+  checks.spiccato = await page.evaluate(() => window.__violin.voiceCount());
+  assert(checks.spiccato === 0, '跳弓应该是短音，却还在响: ' + checks.spiccato);
+  await page.keyboard.up('1');
+  await page.click('[data-bowing="legato"]');
+
+  // 9d. 泛音 / 弱音器
+  await page.click('#harmonicBtn');
+  await page.click('#sordinoBtn');
+  await page.waitForTimeout(120);
+  checks.timbres = await page.evaluate(() => {
+    const c = window.__violin.config();
+    return { harmonic: c.harmonic, sordino: c.sordino };
+  });
+  assert(checks.timbres.harmonic && checks.timbres.sordino, '泛音/弱音器没有打开');
+  await page.click('#harmonicBtn');
+  await page.click('#sordinoBtn');
+
+  // 9e. 左右键调揉弦
+  await page.evaluate(() => window.__violin.setVibrato(20));
+  await page.keyboard.press('ArrowRight');
+  await page.waitForTimeout(120);
+  checks.vibratoRight = await page.evaluate(() => window.__violin.config().vibrato);
+  await page.keyboard.press('ArrowLeft');
+  await page.keyboard.press('ArrowLeft');
+  await page.waitForTimeout(120);
+  checks.vibratoLeft = await page.evaluate(() => window.__violin.config().vibrato);
+  assert(checks.vibratoRight > 0.2, '右方向键没有加揉弦: ' + checks.vibratoRight);
+  assert(checks.vibratoLeft < checks.vibratoRight, '左方向键没有减揉弦');
 
   // 10. 录音按钮可用（不实际保存文件）
   checks.hasRecorder = await page.evaluate(() => typeof MediaRecorder !== 'undefined');
