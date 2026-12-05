@@ -34,7 +34,10 @@ try {
   // 1. 合成引擎启动完成
   await page.waitForFunction(() => window.__violin && window.__violin.isReady(), null, { timeout: 90000 });
   checks.samples = await page.evaluate(() => window.__violin.sampleCount());
-  assert(checks.samples >= 12, '合成音色数量不足: ' + checks.samples);
+  assert(
+    checks.samples === 48,
+    '合成音色应有 48 个（4 弦 × 4 锚点 × 3 层），实际: ' + checks.samples
+  );
 
   // 2. 进入琴房
   await page.click('#startBtn');

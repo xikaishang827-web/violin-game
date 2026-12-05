@@ -186,8 +186,8 @@
     return out;
   }
 
-  function bufferKey(stringId, anchor, layer) {
-    return stringId + ':' + anchor + ':' + layer;
+  function bufferKey(stringId, anchor, layer, kind) {
+    return stringId + ':' + anchor + ':' + layer + ':' + kind;
   }
 
   function anchorFreq(stringIdx, anchor) {
@@ -228,7 +228,7 @@
       const data = job.kind === 'bow' ? synthBowed(f, job.layer) : synthPizz(f, job.layer);
       const buf = ctx.createBuffer(1, data.length, SYNTH_RATE);
       buf.copyToChannel(data, 0);
-      buffers.set(bufferKey(STRINGS[job.si].id, job.anchor, job.layer), buf);
+      buffers.set(bufferKey(STRINGS[job.si].id, job.anchor, job.layer, job.kind), buf);
       done += 1;
       onProgress(done / jobs.length);
       // 让出主线程，让进度条真实刷新
@@ -307,16 +307,15 @@
   function now() { return ctx.currentTime; }
 
   function toneBuffer(stringIdx, keyIdx, mode) {
-    const si = stringIdx;
     const layer = layerFor(dynamics);
     const anchor = nearestAnchor(keyIdx);
-    const id = STRINGS[si].id;
-    const key = bufferKey(id, anchor, layer);
-    const buf = buffers.get(key);
-    if (buf) return { buf, anchorFreq: anchorFreq(si, anchor), layer };
-    // 兜底：任意可用层
-    const fallback = buffers.get(bufferKey(id, anchor, layer === 'f' ? 'p' : 'f'));
-    if (fallback) return { buf: fallback, anchorFreq: anchorFreq(si, anchor), layer };
+    const id = STRINGS[stringIdx].id;
+    const kind = mode === 'pizz' ? 'pizz' : 'bow';
+    const buf = buffers.get(bufferKey(id, anchor, layer, kind));
+    if (buf) return { buf, anchorFreq: anchorFreq(stringIdx, anchor), layer };
+    // 力度层缺失时退到另一层，音色类型不能串
+    const alt = buffers.get(bufferKey(id, anchor, layer === 'f' ? 'p' : 'f', kind));
+    if (alt) return { buf: alt, anchorFreq: anchorFreq(stringIdx, anchor), layer };
     return null;
   }
 

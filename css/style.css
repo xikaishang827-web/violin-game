@@ -159,7 +159,7 @@ body {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 316px;
   gap: clamp(14px, 2vw, 22px);
-  align-items: start;
+  align-items: stretch;
   flex: 1;
 }
 
@@ -174,6 +174,7 @@ body {
   padding: clamp(16px, 2.2vw, 26px);
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
   gap: clamp(14px, 2vw, 22px);
   overflow: hidden;
 }
@@ -398,6 +399,7 @@ kbd {
   backdrop-filter: blur(8px);
   padding: 16px;
   box-shadow: var(--shadow);
+  align-self: start;
 }
 
 .panel-block {
