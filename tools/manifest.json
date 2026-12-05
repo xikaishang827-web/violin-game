@@ -1,0 +1,426 @@
+{
+  "license": "CC0 1.0 Universal",
+  "rate": 32000,
+  "samples": [
+    {
+      "kind": "bow",
+      "layer": "f",
+      "root": "G3",
+      "source": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/Strings/Solo%20Violin/Arco%20Vib/LLVln_ArcoVib_G3_f.wav",
+      "sha256_source": "80bae3776b0ccd3d4774f47429e829c7764f5fe6061ff844a8affc6ac68b7899",
+      "rate": 32000,
+      "duration": 1.5,
+      "bytes_wav": 96000
+    },
+    {
+      "kind": "bow",
+      "layer": "f",
+      "root": "A3",
+      "source": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/Strings/Solo%20Violin/Arco%20Vib/LLVln_ArcoVib_A3_f.wav",
+      "sha256_source": "76934f3a85e4ba3b6518132c2fe6effa340c33fbb02f94e88c60b00073dc722f",
+      "rate": 32000,
+      "duration": 1.5,
+      "bytes_wav": 96000
+    },
+    {
+      "kind": "bow",
+      "layer": "f",
+      "root": "C4",
+      "source": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/Strings/Solo%20Violin/Arco%20Vib/LLVln_ArcoVib_C4_f.wav",
+      "sha256_source": "4169605b51a72454f11bc2c34efc66c1d9993fd2b7d5f097a025ef9d3a2dbdfa",
+      "rate": 32000,
+      "duration": 1.5,
+      "bytes_wav": 96000
+    },
+    {
+      "kind": "bow",
+      "layer": "f",
+      "root": "E4",
+      "source": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/Strings/Solo%20Violin/Arco%20Vib/LLVln_ArcoVib_E4_f.wav",
+      "sha256_source": "418512905f3294a23cf999f0587bf8e04d60192fe317ea8c80c150a85670eda2",
+      "rate": 32000,
+      "duration": 1.5,
+      "bytes_wav": 96000
+    },
+    {
+      "kind": "bow",
+      "layer": "f",
+      "root": "G4",
+      "source": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/Strings/Solo%20Violin/Arco%20Vib/LLVln_ArcoVib_G4_f.wav",
+      "sha256_source": "14e3ea3d5172722d4d2686bae5da3d603800a7a474fa295d98275a9410913822",
+      "rate": 32000,
+      "duration": 1.5,
+      "bytes_wav": 96000
+    },
+    {
+      "kind": "bow",
+      "layer": "f",
+      "root": "A4",
+      "source": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/Strings/Solo%20Violin/Arco%20Vib/LLVln_ArcoVib_A4_f.wav",
+      "sha256_source": "19e5374658351508a9e2c929e871a43caff41e62d5e3363ead6f88428a9ab863",
+      "rate": 32000,
+      "duration": 1.5,
+      "bytes_wav": 96000
+    },
+    {
+      "kind": "bow",
+      "layer": "f",
+      "root": "C5",
+      "source": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/Strings/Solo%20Violin/Arco%20Vib/LLVln_ArcoVib_C5_f.wav",
+      "sha256_source": "af72f852ef2892233699851dacf5f8d97d446822d8eb4ce9e0ec27d5a721b118",
+      "rate": 32000,
+      "duration": 1.5,
+      "bytes_wav": 96000
+    },
+    {
+      "kind": "bow",
+      "layer": "f",
+      "root": "E5",
+      "source": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/Strings/Solo%20Violin/Arco%20Vib/LLVln_ArcoVib_E5_f.wav",
+      "sha256_source": "5c278e263fd59650190fc58294945cd291906eb1abd8293f728a96a878d1d478",
+      "rate": 32000,
+      "duration": 1.5,
+      "bytes_wav": 96000
+    },
+    {
+      "kind": "bow",
+      "layer": "f",
+      "root": "G5",
+      "source": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/Strings/Solo%20Violin/Arco%20Vib/LLVln_ArcoVib_G5_f.wav",
+      "sha256_source": "b5bb27541d6187e6eeb20baf50625ca35fc9d44c7f113936a9369bc7ce490a68",
+      "rate": 32000,
+      "duration": 1.5,
+      "bytes_wav": 96000
+    },
+    {
+      "kind": "bow",
+      "layer": "f",
+      "root": "A5",
+      "source": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/Strings/Solo%20Violin/Arco%20Vib/LLVln_ArcoVib_A5_f.wav",
+      "sha256_source": "0558d79d23db55c710e664e6283b62619f5a582ce261a5c082700a0d01536627",
+      "rate": 32000,
+      "duration": 1.5,
+      "bytes_wav": 96000
+    },
+    {
+      "kind": "bow",
+      "layer": "f",
+      "root": "C6",
+      "source": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/Strings/Solo%20Violin/Arco%20Vib/LLVln_ArcoVib_C6_f.wav",
+      "sha256_source": "7ec8e0c2dde75282a4aaacccc713c84faa3e84daa9cf43df45ffc0e209964d46",
+      "rate": 32000,
+      "duration": 1.5,
+      "bytes_wav": 96000
+    },
+    {
+      "kind": "pizz",
+      "layer": "f",
+      "root": "G3",
+      "source": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/Strings/Solo%20Violin/Pizz/LLVln_Pizz_G3_f_RR1.wav",
+      "sha256_source": "dc56b8193aaa29d9a0704aeee8672437a00bd12ec5e964e9a02765ead48fcdf6",
+      "rate": 32000,
+      "duration": 1.3,
+      "bytes_wav": 83200
+    },
+    {
+      "kind": "pizz",
+      "layer": "f",
+      "root": "A3",
+      "source": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/Strings/Solo%20Violin/Pizz/LLVln_Pizz_A3_f_RR1.wav",
+      "sha256_source": "8f400b390219271d04eb9fc0247493d92089f2ca982b9a23be682bec18b7972d",
+      "rate": 32000,
+      "duration": 1.3,
+      "bytes_wav": 83200
+    },
+    {
+      "kind": "pizz",
+      "layer": "f",
+      "root": "C4",
+      "source": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/Strings/Solo%20Violin/Pizz/LLVln_Pizz_C4_f_RR1.wav",
+      "sha256_source": "f2836918ed710f19d1e63a6884409f1c9138cdb525d6295d9cdb473f0d56be95",
+      "rate": 32000,
+      "duration": 1.3,
+      "bytes_wav": 83200
+    },
+    {
+      "kind": "pizz",
+      "layer": "f",
+      "root": "E4",
+      "source": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/Strings/Solo%20Violin/Pizz/LLVln_Pizz_E4_f_RR1.wav",
+      "sha256_source": "96e609d2d3ad1d01f898763ee1554ce69416238d9b2c598a89f0fad2b710eab9",
+      "rate": 32000,
+      "duration": 1.3,
+      "bytes_wav": 83200
+    },
+    {
+      "kind": "pizz",
+      "layer": "f",
+      "root": "G4",
+      "source": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/Strings/Solo%20Violin/Pizz/LLVln_Pizz_G4_f_RR1.wav",
+      "sha256_source": "006bd7c4ae323a1b2076895ca74350a3cd7e2c82acfef3fcb1fb1b6f601c40dd",
+      "rate": 32000,
+      "duration": 1.3,
+      "bytes_wav": 83200
+    },
+    {
+      "kind": "pizz",
+      "layer": "f",
+      "root": "A4",
+      "source": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/Strings/Solo%20Violin/Pizz/LLVln_Pizz_A4_f_RR1.wav",
+      "sha256_source": "bf68ed22022538e70f6b04098a03a224dc0acb7b35334bce3af0b3196bc24455",
+      "rate": 32000,
+      "duration": 1.3,
+      "bytes_wav": 83200
+    },
+    {
+      "kind": "pizz",
+      "layer": "f",
+      "root": "C5",
+      "source": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/Strings/Solo%20Violin/Pizz/LLVln_Pizz_C5_f_RR1.wav",
+      "sha256_source": "df52150f00c233e6d270d7c557d90e741ef856577571f3a875b2868a5047b6a0",
+      "rate": 32000,
+      "duration": 1.3,
+      "bytes_wav": 83200
+    },
+    {
+      "kind": "pizz",
+      "layer": "f",
+      "root": "E5",
+      "source": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/Strings/Solo%20Violin/Pizz/LLVln_Pizz_E5_f_RR1.wav",
+      "sha256_source": "5704be5d372702464b44fecf10669c8181001ffc9ad29f63397f3634405d2f07",
+      "rate": 32000,
+      "duration": 1.3,
+      "bytes_wav": 83200
+    },
+    {
+      "kind": "pizz",
+      "layer": "f",
+      "root": "G5",
+      "source": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/Strings/Solo%20Violin/Pizz/LLVln_Pizz_G5_f_RR1.wav",
+      "sha256_source": "855b7dfd084573bd84189a539ffd08ce05d701d7a2fcf7df7a87ce81e90af738",
+      "rate": 32000,
+      "duration": 1.3,
+      "bytes_wav": 83200
+    },
+    {
+      "kind": "pizz",
+      "layer": "f",
+      "root": "A5",
+      "source": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/Strings/Solo%20Violin/Pizz/LLVln_Pizz_A5_f_RR1.wav",
+      "sha256_source": "3eba1cba37e7bb60a879474b070a4d2bf0af03d65bee9f5f45d013c67fe0e5ae",
+      "rate": 32000,
+      "duration": 1.3,
+      "bytes_wav": 83200
+    },
+    {
+      "kind": "bow",
+      "layer": "p",
+      "root": "G3",
+      "source": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/Strings/Solo%20Violin/Arco%20Vib/LLVln_ArcoVib_G3_p.wav",
+      "sha256_source": "c52d8ef3e2882984c09da1b7c7ef40b82e997bc78cfdd380fe167bbcb94b03de",
+      "rate": 32000,
+      "duration": 1.5,
+      "bytes_wav": 96000
+    },
+    {
+      "kind": "bow",
+      "layer": "p",
+      "root": "A3",
+      "source": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/Strings/Solo%20Violin/Arco%20Vib/LLVln_ArcoVib_A3_p.wav",
+      "sha256_source": "8daa4ca0eba8a834814435047e36b47826e730a7796c325966323f53debc9e46",
+      "rate": 32000,
+      "duration": 1.5,
+      "bytes_wav": 96000
+    },
+    {
+      "kind": "bow",
+      "layer": "p",
+      "root": "C4",
+      "source": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/Strings/Solo%20Violin/Arco%20Vib/LLVln_ArcoVib_C4_p.wav",
+      "sha256_source": "592ebf4404ccafc7164c13cc543911ba9a2fe5f5e70dbb200807e2ae37b25035",
+      "rate": 32000,
+      "duration": 1.5,
+      "bytes_wav": 96000
+    },
+    {
+      "kind": "bow",
+      "layer": "p",
+      "root": "E4",
+      "source": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/Strings/Solo%20Violin/Arco%20Vib/LLVln_ArcoVib_E4_p.wav",
+      "sha256_source": "57c5aec0678a5d582d87ab33cd2f8954fea26ffd04c932eb6753d6a78e08736b",
+      "rate": 32000,
+      "duration": 1.5,
+      "bytes_wav": 96000
+    },
+    {
+      "kind": "bow",
+      "layer": "p",
+      "root": "G4",
+      "source": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/Strings/Solo%20Violin/Arco%20Vib/LLVln_ArcoVib_G4_p.wav",
+      "sha256_source": "ad1ba8442a6b40919093c9c831a8171c7030f7e651fbe075ab87764665deef88",
+      "rate": 32000,
+      "duration": 1.5,
+      "bytes_wav": 96000
+    },
+    {
+      "kind": "bow",
+      "layer": "p",
+      "root": "A4",
+      "source": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/Strings/Solo%20Violin/Arco%20Vib/LLVln_ArcoVib_A4_p.wav",
+      "sha256_source": "0d05607b46b78690893006d5aa7923ac304c7fb497df1e96536dc88ac5ac487f",
+      "rate": 32000,
+      "duration": 1.5,
+      "bytes_wav": 96000
+    },
+    {
+      "kind": "bow",
+      "layer": "p",
+      "root": "C5",
+      "source": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/Strings/Solo%20Violin/Arco%20Vib/LLVln_ArcoVib_C5_p.wav",
+      "sha256_source": "77a2133b5f97e1ec0edb759c0c552fc3efa7caf4ce1e0a4aa22625cf4c9da130",
+      "rate": 32000,
+      "duration": 1.5,
+      "bytes_wav": 96000
+    },
+    {
+      "kind": "bow",
+      "layer": "p",
+      "root": "E5",
+      "source": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/Strings/Solo%20Violin/Arco%20Vib/LLVln_ArcoVib_E5_p.wav",
+      "sha256_source": "c60c3bcfc64ea00ebf8d97b16f2876c892393839a017a945c5e557359b6369a4",
+      "rate": 32000,
+      "duration": 1.5,
+      "bytes_wav": 96000
+    },
+    {
+      "kind": "bow",
+      "layer": "p",
+      "root": "G5",
+      "source": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/Strings/Solo%20Violin/Arco%20Vib/LLVln_ArcoVib_G5_p.wav",
+      "sha256_source": "537df6072b0922a0231a6b3fad117e84bcaaa3e60ca68c665776a83c9bd9062d",
+      "rate": 32000,
+      "duration": 1.5,
+      "bytes_wav": 96000
+    },
+    {
+      "kind": "bow",
+      "layer": "p",
+      "root": "A5",
+      "source": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/Strings/Solo%20Violin/Arco%20Vib/LLVln_ArcoVib_A5_p.wav",
+      "sha256_source": "204834bfb91ee62d53d3b2c9e9d37928617f643922f434323508a15a70ee591c",
+      "rate": 32000,
+      "duration": 1.5,
+      "bytes_wav": 96000
+    },
+    {
+      "kind": "bow",
+      "layer": "p",
+      "root": "C6",
+      "source": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/Strings/Solo%20Violin/Arco%20Vib/LLVln_ArcoVib_C6_p.wav",
+      "sha256_source": "48039f28964328d0b8235b8d61e39b06f8d22f836a6940fa036fe7004fc58e6c",
+      "rate": 32000,
+      "duration": 1.5,
+      "bytes_wav": 96000
+    },
+    {
+      "kind": "pizz",
+      "layer": "p",
+      "root": "G3",
+      "source": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/Strings/Solo%20Violin/Pizz/LLVln_Pizz_G3_p_RR1.wav",
+      "sha256_source": "7bc900aa6b34b87d89ff035cd56066a9ecbdd584d12bafadcbd243b9e0a9bba1",
+      "rate": 32000,
+      "duration": 1.3,
+      "bytes_wav": 83200
+    },
+    {
+      "kind": "pizz",
+      "layer": "p",
+      "root": "A3",
+      "source": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/Strings/Solo%20Violin/Pizz/LLVln_Pizz_A3_p_RR1.wav",
+      "sha256_source": "9a7cc4d7c6c848e6302f1a35e499781240ccf66c5acf72779f0da03b91bf73e9",
+      "rate": 32000,
+      "duration": 1.3,
+      "bytes_wav": 83200
+    },
+    {
+      "kind": "pizz",
+      "layer": "p",
+      "root": "C4",
+      "source": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/Strings/Solo%20Violin/Pizz/LLVln_Pizz_C4_p_RR1.wav",
+      "sha256_source": "95b9db0c0dafdabac63e18618b7d98b31ae41cdacf9e9a703850211113b6754a",
+      "rate": 32000,
+      "duration": 1.3,
+      "bytes_wav": 83200
+    },
+    {
+      "kind": "pizz",
+      "layer": "p",
+      "root": "E4",
+      "source": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/Strings/Solo%20Violin/Pizz/LLVln_Pizz_E4_p_RR1.wav",
+      "sha256_source": "090cc6a411d0e37c4c524b54cd81f268d96f9ad58cd542f26f06dd824a35b7cd",
+      "rate": 32000,
+      "duration": 1.3,
+      "bytes_wav": 83200
+    },
+    {
+      "kind": "pizz",
+      "layer": "p",
+      "root": "G4",
+      "source": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/Strings/Solo%20Violin/Pizz/LLVln_Pizz_G4_p_RR1.wav",
+      "sha256_source": "8117f03620a33be4d6ee0f6d631cab022e035b222d7780e9d94cdcca843568cd",
+      "rate": 32000,
+      "duration": 1.3,
+      "bytes_wav": 83200
+    },
+    {
+      "kind": "pizz",
+      "layer": "p",
+      "root": "A4",
+      "source": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/Strings/Solo%20Violin/Pizz/LLVln_Pizz_A4_p_RR1.wav",
+      "sha256_source": "43bc6f4e22da0bbb56de421f97f2c609df9193036b126c581df8e37303e795e0",
+      "rate": 32000,
+      "duration": 1.3,
+      "bytes_wav": 83200
+    },
+    {
+      "kind": "pizz",
+      "layer": "p",
+      "root": "C5",
+      "source": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/Strings/Solo%20Violin/Pizz/LLVln_Pizz_C5_p_RR1.wav",
+      "sha256_source": "30e4c83fcb263c9ae3d92481083ebfdf84b2c8abed59a290b58d19084425c2da",
+      "rate": 32000,
+      "duration": 1.3,
+      "bytes_wav": 83200
+    },
+    {
+      "kind": "pizz",
+      "layer": "p",
+      "root": "E5",
+      "source": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/Strings/Solo%20Violin/Pizz/LLVln_Pizz_E5_p_RR1.wav",
+      "sha256_source": "9590a957b38d05f1cab495b77a9a8895b8308c37a1a1077092cdf46f9dc57ffb",
+      "rate": 32000,
+      "duration": 1.3,
+      "bytes_wav": 83200
+    },
+    {
+      "kind": "pizz",
+      "layer": "p",
+      "root": "G5",
+      "source": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/Strings/Solo%20Violin/Pizz/LLVln_Pizz_G5_p_RR1.wav",
+      "sha256_source": "1378f2083a3832529cd2bc3fa77d9dddaab6909d1b23f5261a6255ba8186040f",
+      "rate": 32000,
+      "duration": 1.3,
+      "bytes_wav": 83200
+    },
+    {
+      "kind": "pizz",
+      "layer": "p",
+      "root": "A5",
+      "source": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/Strings/Solo%20Violin/Pizz/LLVln_Pizz_A5_p_RR1.wav",
+      "sha256_source": "cd13bd60250ba2011651d54409791c05e7b2b16316d81155aaed5af775c53c38",
+      "rate": 32000,
+      "duration": 1.3,
+      "bytes_wav": 83200
+    }
+  ]
+}
