@@ -5,6 +5,11 @@ on:
   push:
     branches: [main]
 
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
 jobs:
   static:
     name: 语法与引用检查
@@ -43,7 +48,7 @@ jobs:
           npm i --no-audit --no-fund playwright@1.49.0
           npx playwright install --with-deps chromium
 
-      - name: 拉响一遍（发声 / 滑音 / 双弦 / 拨弦 / 布局）
+      - name: 拉响一遍（发声 / 滑音 / 双弦 / 拨弦 / 按住才响 / 布局）
         run: node tools/smoke.mjs
 
       - name: 保存截图
@@ -55,3 +60,29 @@ jobs:
             tools/shot-hero.png
             tools/shot-mobile.png
           if-no-files-found: warn
+
+  deploy:
+    name: 部署 Pages
+    # 只有冒烟测试全绿才发布线上版本
+    needs: smoke
+    runs-on: ubuntu-latest
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+
+      - id: deployment
+        uses: actions/deploy-pages@v4
+
+      - name: 输出线上地址
+        run: echo "已部署到 ${{ steps.deployment.outputs.page_url }}"

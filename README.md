@@ -15,16 +15,11 @@ python -m http.server 8765
 
 首次进入时点击「进入琴房」以启动浏览器的音频上下文（浏览器的自动播放策略要求一次显式点击），然后按住琴键开始演奏。建议佩戴耳机。
 
-### 在线试玩（可选）
+### 在线试玩
 
-仓库已公开，但 GitHub Pages 需要仓库管理员手动开启一次：
+https://xikaishang827-web.github.io/violin-game/
 
-1. 打开仓库 **Settings → Pages**，把 Source 设为 **GitHub Actions**；
-2. 到 **Actions → Deploy Pages → Run workflow** 手动跑一次。
-
-之后每次 push 到 `main` 都会自动更新站点，地址形如 `https://<用户名>.github.io/violin-game/`。
-
-`Deploy Pages` 工作流只挂手动触发，是为了在 Pages 未开启时不让 CI 变红。
+Pages 由 `Verify` 工作流自动部署：push 到 `main` 后先跑语法检查和无头浏览器冒烟，**全绿才发布线上版本**，测试挂掉就不会把一个坏版本推上去。
 
 ## 键位
 
@@ -65,7 +60,7 @@ tools/build_samples.py     下载/裁剪/循环化 VSCO 采样并生成 samples.
 tools/manifest.json        每份采样的来源 URL 与 SHA-256
 tools/smoke.mjs            无头浏览器冒烟测试（Playwright）
 tools/check-refs.mjs       引用完整性检查
-.github/workflows/verify.yml  CI：语法检查 + 无头浏览器实拉
+.github/workflows/verify.yml  CI：语法检查 → 无头浏览器实拉 → 部署 Pages
 .github/workflows/samples.yml 手动：在云端重新生成采样包并提交
 ```
 
