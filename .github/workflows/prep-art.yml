@@ -1,0 +1,56 @@
+name: Prep Art
+
+# 手动触发：把 assets/art 里的原图抠白底、旋转、裁切，生成可直接上深色界面的素材。
+on:
+  workflow_dispatch:
+    inputs:
+      source:
+        description: '原图路径'
+        required: false
+        default: 'assets/art/01-ginger-smock-s-violin-at-the-smithsonian.jpg'
+      output:
+        description: '输出路径'
+        required: false
+        default: 'assets/art/violin-hero.webp'
+      rotate:
+        description: '旋转角度'
+        required: false
+        default: '90'
+
+permissions:
+  contents: write
+
+jobs:
+  prep:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: 安装 Pillow
+        run: pip install --quiet pillow numpy
+
+      - name: 处理
+        run: >-
+          python tools/prep_art.py
+          --input "${{ inputs.source }}"
+          --output "${{ inputs.output }}"
+          --rotate "${{ inputs.rotate }}"
+
+      - name: 提交
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/art
+          if git diff --cached --quiet; then
+            echo "没有变化"
+            exit 0
+          fi
+          git commit -m "生成横版提琴素材（抠白底 + 旋转）"
+          git push
+
+      - name: 体积报告
+        run: ls -lh assets/art
