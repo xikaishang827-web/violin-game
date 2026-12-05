@@ -264,26 +264,23 @@ body {
 .board-top i { font-style: normal; color: var(--gold-dim); letter-spacing: 0.1em; }
 .board-center { color: var(--gold-dim); }
 
-.page-art {
-  position: fixed;
-  top: 50%;
-  right: -5vw;
-  width: min(42vw, 500px);
-  transform: translateY(-50%);
-  z-index: 0;
+.stage-art {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: -4px 0;
   pointer-events: none;
-  opacity: 0.1;
-  filter: drop-shadow(0 40px 70px rgba(0, 0, 0, 0.55));
 }
 
-.page-art svg { display: block; width: 100%; height: auto; }
-
-@media (max-width: 1240px) {
-  .page-art { opacity: 0.06; width: min(52vw, 420px); right: -12vw; }
+.stage-art svg {
+  width: clamp(96px, 11vw, 136px);
+  height: auto;
+  opacity: 0.42;
+  filter: drop-shadow(0 12px 28px rgba(240, 192, 120, 0.18));
 }
 
 @media (max-width: 860px) {
-  .page-art { display: none; }
+  .stage-art { display: none; }
 }
 
 .fingerboard {
