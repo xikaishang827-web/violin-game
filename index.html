@@ -66,71 +66,7 @@
         </div>
 
         <div class="stage-art" aria-hidden="true">
-          <svg viewBox="0 0 300 500" role="presentation">
-            <defs>
-              <linearGradient id="vbody" x1="0.15" y1="0" x2="0.9" y2="1">
-                <stop offset="0%" stop-color="#f6d39a"/>
-                <stop offset="38%" stop-color="#c98a45"/>
-                <stop offset="72%" stop-color="#8b4f22"/>
-                <stop offset="100%" stop-color="#48230f"/>
-              </linearGradient>
-              <linearGradient id="vneck" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0%" stop-color="#2b1609"/>
-                <stop offset="45%" stop-color="#4a2a13"/>
-                <stop offset="100%" stop-color="#20100a"/>
-              </linearGradient>
-              <radialGradient id="vsheen" cx="38%" cy="30%" r="72%">
-                <stop offset="0%" stop-color="#fff0d0" stop-opacity=".5"/>
-                <stop offset="55%" stop-color="#f0c078" stop-opacity=".1"/>
-                <stop offset="100%" stop-color="#f0c078" stop-opacity="0"/>
-              </radialGradient>
-            </defs>
-
-            <g transform="translate(150 366) scale(0.84 1.07) translate(-150 -366)">
-            <!-- 琴身：上窄下宽，腰部收窄 -->
-            <path fill="url(#vbody)" stroke="#f0c078" stroke-width="1.1" stroke-opacity=".55"
-                  d="M150 246c19 2 31 16 33 34 2 14-4 24-9 34-6 12-6 22 1 32 16 16 28 40 26 68-2 32-22 54-51 56-29-2-49-24-51-56-2-28 10-52 26-68 7-10 7-20 1-32-5-10-11-20-9-34 2-18 14-32 33-34Z"/>
-            <!-- 镶线 -->
-            <path fill="none" stroke="#3a1d0c" stroke-width="1.6" stroke-opacity=".55"
-                  transform="translate(150 360) scale(.9) translate(-150 -360)"
-                  d="M150 246c19 2 31 16 33 34 2 14-4 24-9 34-6 12-6 22 1 32 16 16 28 40 26 68-2 32-22 54-51 56-29-2-49-24-51-56-2-28 10-52 26-68 7-10 7-20 1-32-5-10-11-20-9-34 2-18 14-32 33-34Z"/>
-            <ellipse cx="150" cy="372" rx="70" ry="96" fill="url(#vsheen)"/>
-
-            <!-- f 孔 -->
-            <path fill="none" stroke="#2a1508" stroke-width="3.4" stroke-linecap="round" stroke-opacity=".8"
-                  d="M122 348c-8 11-8 23-2 33 5 9 5 17-1 24-5 6-3 15 4 18 7 3 13-2 13-9 0-6-5-9-5-15 0-6 6-10 6-17 0-10-6-24-15-34Z"/>
-            <path fill="none" stroke="#2a1508" stroke-width="3.4" stroke-linecap="round" stroke-opacity=".8"
-                  d="M178 348c8 11 8 23 2 33-5 9-5 17 1 24 5 6 3 15-4 18-7 3-13-2-13-9 0-6 5-9 5-15 0-6-6-10-6-17 0-10 6-24 15-34Z"/>
-
-            <!-- 琴桥与系弦板 -->
-            <path fill="#3b1d0d" stroke="#f0c078" stroke-width="1" stroke-opacity=".45"
-                  d="M124 420h52l5 12h-62Z"/>
-            <path fill="#2a1509" stroke="#f0c078" stroke-width="1" stroke-opacity=".4"
-                  d="M138 438h24l-4 40h-16Z"/>
-            <path fill="none" stroke="#f0c078" stroke-width="1.2" stroke-opacity=".5" d="M150 478v14"/>
-
-            </g>
-
-            <!-- 指板、琴颈、弦轴箱 -->
-            <path fill="url(#vneck)" stroke="#f0c078" stroke-width="1" stroke-opacity=".35"
-                  d="M142 146h16l2 100h-20Z"/>
-            <path fill="url(#vneck)" stroke="#f0c078" stroke-width="1" stroke-opacity=".35"
-                  d="M143 104h14l3 44h-20Z"/>
-            <path fill="#2a1509" stroke="#f0c078" stroke-width="1" stroke-opacity=".45"
-                  d="M146 66c-8 0-14 6-14 13s5 12 11 12 11-5 11-11-6-9-10-7"/>
-            <circle cx="146" cy="82" r="3.6" fill="none" stroke="#f0c078" stroke-width="1.2" stroke-opacity=".7"/>
-            <g stroke="#f0c078" stroke-width="1.6" stroke-linecap="round" stroke-opacity=".75">
-              <path d="M133 110h10M157 110h10M133 122h10M157 122h10"/>
-            </g>
-
-            <!-- 四根弦 -->
-            <g stroke="#f0c078" stroke-linecap="round">
-              <path d="M144 128v300" stroke-width=".8" stroke-opacity=".8"/>
-              <path d="M148 126v304" stroke-width="1" stroke-opacity=".85"/>
-              <path d="M152 126v304" stroke-width="1.3" stroke-opacity=".9"/>
-              <path d="M156 128v300" stroke-width="1.7" stroke-opacity=".95"/>
-            </g>
-          </svg>
+          <img src="assets/art/violin-hero.webp" alt="" width="1800" height="682" decoding="async">
         </div>
 
         <div class="board-shell">
@@ -247,7 +183,8 @@
         <div><span>D 弦</span><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><kbd>F</kbd><kbd>G</kbd><kbd>H</kbd><kbd>J</kbd><kbd>K</kbd><kbd>L</kbd><kbd>;</kbd></div>
         <div><span>G 弦</span><kbd>Z</kbd><kbd>X</kbd><kbd>C</kbd><kbd>V</kbd><kbd>B</kbd><kbd>N</kbd><kbd>M</kbd><kbd>,</kbd><kbd>.</kbd><kbd>/</kbd></div>
       </div>
-      <p class="credit">音色来自 <b>VSCO 2 Community Edition</b> 独奏小提琴，CC0 1.0 公共领域。录制：Sam Gossner &amp; Simon Dalzell；采样制作：Elan Hickler / Soundemote。网页内嵌采样，无需联网。</p>
+      <p class="credit">音色来自 <b>VSCO 2 Community Edition</b> 独奏小提琴，CC0 1.0 公共领域。录制：Sam Gossner &amp; Simon Dalzell；采样制作：Elan Hickler / Soundemote。网页内嵌采样，无需联网。<br>
+      背景照片为 <b>Ginger Smock 的琴</b>（史密森尼美国国家历史博物馆藏品），CC0 1.0。</p>
     </div>
   </div>
 
